@@ -28,10 +28,13 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 | `conductor/POLICY.md` | How the conductor works: a best-effort flow (research, plan, issue, board, prioritize, work, ship), reporting, improving itself through PRs, and a few rules. Same for every agent. |
 | `conductor/INSTRUCTIONS.md` | The conductor's startup instructions; Agent Deck installs it as the file your agent reads (CLAUDE.md, AGENTS.md). |
 | `templates/workspace.example.toml` | Template for your private `~/.config/agent-deck/workspace.toml`. |
-| `templates/LEARNINGS.md` | Starting point for the conductor's memory. |
+| `conductor/LEARNINGS.md` | Shared learnings: general know-how about the conductor's work, read by every conductor. Changes go through a PR. |
+| `templates/LEARNINGS.md` | Starting point for your personal memory (`~/.config/agent-deck/LEARNINGS.md`). |
 
 Your own values (board, repos, teams) live only in `~/.config/agent-deck/workspace.toml`, and the
-conductor's memory at `[conductor] memory_file`. Nothing personal goes in this repo.
+conductor's personal memory at `[conductor] memory_file` (default
+`~/.config/agent-deck/LEARNINGS.md`). Nothing personal goes in this repo; only general, shared
+learnings do (`conductor/LEARNINGS.md`).
 
 ## Areas
 

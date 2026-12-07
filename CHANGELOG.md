@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Two kinds of memory. Personal: your preferences and decisions, in `~/.config/agent-deck/` on
+  your machine only. Shared: general conductor know-how, shipped in the kit
+  (`conductor/LEARNINGS.md`, linked as `SHARED-LEARNINGS.md`) and changed through PRs. The
+  conductor asks "just for you, or shared?" before saving something.
+
 ## 0.4.0
 
 - Azure CLI logins: `[azure.configs.<name>]` (path and description), and `azure = [...]` on the

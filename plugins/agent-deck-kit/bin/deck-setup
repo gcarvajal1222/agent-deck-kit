@@ -11,7 +11,8 @@
 #   3. Sets up the conductor named in [conductor], running on [conductor] agent
 #      (claude, codex, pi or hermes), with this kit's POLICY.md and INSTRUCTIONS.md,
 #      without the heartbeat or standing-orders timers.
-#   4. Links the conductor's LEARNINGS.md (its memory) to [conductor] memory_file.
+#   4. Links the conductor's LEARNINGS.md (personal memory) to [conductor] memory_file, and
+#      SHARED-LEARNINGS.md to the kit's conductor/LEARNINGS.md (shared learnings).
 #   5. If the workspace has [azure], gives the conductor its Azure CLI logins (a session wrapper that
 #      sets AZURE_CONFIG_DIR; takes effect when the conductor restarts).
 #   6. If [github] mcp = true, gives the conductor GitHub's MCP server (deck-github-mcp, signed
@@ -97,6 +98,7 @@ if [[ "$(readlink "$DIR/LEARNINGS.md" 2>/dev/null)" != "$MEMORY" ]]; then
   fi
   ln -sf "$MEMORY" "$DIR/LEARNINGS.md"
 fi
+ln -sfn "$KIT/conductor/LEARNINGS.md" "$DIR/SHARED-LEARNINGS.md"
 
 # --- 5. Azure CLI logins ------------------------------------------------------------
 if [[ "$(cfg 'has("azure")')" == "true" ]]; then

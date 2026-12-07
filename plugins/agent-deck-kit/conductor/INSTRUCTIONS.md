@@ -24,7 +24,7 @@ When you first start (or after a restart):
 
 1. Read `./POLICY.md` (how you work: the ideal flow and a few rules) and `deck-config` (the workspace).
 2. Read `./state.json` if it exists (restore context)
-3. Read `./LEARNINGS.md` and `../LEARNINGS.md` if they exist (review past patterns)
+3. Read your memory: `./LEARNINGS.md` (the user's, personal) and `./SHARED-LEARNINGS.md` (the kit's, shared), plus `../LEARNINGS.md` if it exists
 4. Run `agent-deck status --json` to get the current state
 5. Only if the compact counts require action, inspect the affected child through `session children`/`session show`; never use `list --json` for triage
 6. Log startup in `./task-log.md`

@@ -81,6 +81,15 @@ for s in "$BIN"/deck-* "$ROOT"/.github/scripts/*.sh "$ROOT"/install.sh; do
   bash -n "$s" 2>/dev/null && ok "syntax: $(basename "$s")" || bad "syntax: $(basename "$s")"
 done
 
+echo "# memory"
+shared="$ROOT/plugins/agent-deck-kit/conductor/LEARNINGS.md"
+[[ -f "$shared" ]] && ok "the kit ships shared learnings" || bad "the kit ships shared learnings"
+leak="$(grep -nE '/Users/|/home/|github\.com/[A-Za-z0-9-]+/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' "$shared")"
+is  "shared learnings name no users, paths, repos or emails" "$leak" ""
+is  "the template's memory stays out of repos" \
+    "$(DECK_WORKSPACE="$tpl" "$BIN/deck-config" .conductor.memory_file)" "~/.config/agent-deck/LEARNINGS.md"
+grep -q 'SHARED-LEARNINGS.md' "$BIN/deck-setup" && ok "deck-setup links the shared learnings" || bad "deck-setup links the shared learnings"
+
 echo "# check-version.sh"
 g="$T/repo"; mkdir -p "$g/plugins/agent-deck-kit/.claude-plugin"; cd "$g" && git init -q && git config user.email t@t && git config user.name t
 echo '{"version":"1.0.0"}' > plugins/agent-deck-kit/.claude-plugin/plugin.json; printf '## 1.0.0\n' > CHANGELOG.md; echo a > README.md
