@@ -3,6 +3,7 @@
 # as JSON, for scripts and the conductor. The template is agent-deck/workspace.example.toml.
 #   deck-config                 whole file
 #   deck-config '.review.diff_editor'   pass a jq filter (prints raw strings)
+#   deck-config --arg a x '.areas[] | select(.name == $a)'   jq options go before the filter
 set -euo pipefail
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 toml="${DECK_WORKSPACE:-$HOME/.config/agent-deck/workspace.toml}"
@@ -10,4 +11,4 @@ toml="${DECK_WORKSPACE:-$HOME/.config/agent-deck/workspace.toml}"
 py=/opt/homebrew/bin/python3.13
 [[ -x $py ]] || py=$(command -v python3.13 || command -v python3)
 json=$("$py" -c 'import sys,json,tomllib; print(json.dumps(tomllib.load(open(sys.argv[1],"rb"))))' "$toml")
-if [[ $# -gt 0 ]]; then jq -r "$1" <<<"$json"; else jq . <<<"$json"; fi
+if [[ $# -gt 0 ]]; then jq -r "$@" <<<"$json"; else jq . <<<"$json"; fi

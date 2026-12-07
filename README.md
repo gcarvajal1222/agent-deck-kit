@@ -23,6 +23,7 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 | `bin/deck-diff` | Opens a session's changes in the VS Code diff editor (or `git diff`). |
 | `bin/deck-open` | Opens https pages in your browser, only for the sites you allow. |
 | `bin/deck-config` | Prints your workspace as JSON. |
+| `bin/deck-azure` | Which Azure CLI logins (`AZURE_CONFIG_DIR` folders) the conductor and each area's sessions get. |
 | `bin/deck-github-mcp` | Starts GitHub's MCP server (projects, issues, PRs) signed in with your `gh` login; `deck-setup` gives it to the conductor. |
 | `conductor/POLICY.md` | How the conductor works: a best-effort flow (research, plan, issue, board, prioritize, work, ship), reporting, improving itself through PRs, and a few rules. Same for every agent. |
 | `conductor/INSTRUCTIONS.md` | The conductor's startup instructions; Agent Deck installs it as the file your agent reads (CLAUDE.md, AGENTS.md). |
@@ -35,7 +36,9 @@ conductor's memory at `[conductor] memory_file`. Nothing personal goes in this r
 ## Areas
 
 Work is split into **areas**, such as a product or a team. Each has its repos and, optionally, its
-own GitHub Projects board. Add as many as you like; the conductor reports across all of them.
+own GitHub Projects board. Add as many as you like; the conductor reports across all of them. If you use the Azure CLI with
+several logins, `[azure.configs]` describes each one, and the conductor and each area list which
+they get, so work sessions can have less access than the conductor.
 
 ## Which agents
 
@@ -90,6 +93,17 @@ Open `agent-deck`, select `conductor-<name>`, press Enter, and say:
   to have it push and open a PR
 - "add an area for …", "allow this site", "switch to codex", "change your rules to …" to change
   the setup itself (it edits your private workspace, or opens a PR here, and waits for your yes)
+
+## Tests
+
+`tests/run.sh` checks the kit's behavior with a made-up workspace (your real one is never read):
+which Azure logins the conductor and each area get, that a session with none never falls back to
+`~/.azure`, workspace mistakes, the version check and script syntax. `tests/run.sh --live` also
+starts two short-lived Agent Deck sessions to check that a session gets exactly the login its
+wrapper sets. GitHub runs `tests/run.sh` on every pull request.
+
+These check what the kit hands each session; they can't check what a login may do in Azure. That
+is set by its roles.
 
 ## Versions
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Azure CLI logins: `[azure.configs.<name>]` (path and description), and `azure = [...]` on the
+  conductor and each area. Work sessions get only their area's logins through a wrapper that sets
+  `AZURE_CONFIG_DIR`; none means an empty folder, not `~/.azure`. New `deck-azure`; `deck-setup`
+  sets the conductor's. `deck-config` passes jq options through.
+- Tests: `tests/run.sh` (and `--live` with real sessions), run by CI on every PR.
+
 ## 0.3.2
 
 - A PR check fails if the plugin changes without a higher version and a CHANGELOG section.

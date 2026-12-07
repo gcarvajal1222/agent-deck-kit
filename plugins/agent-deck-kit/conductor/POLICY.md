@@ -17,6 +17,11 @@ the few rules at the end.
   ask if more than one fits. "The board" below means that area's `board`, and `board.*` means
   `areas[].board.*`. An area without a board stops at the issue: skip the board steps. For status
   across areas, read every area's board (each only once if areas share it).
+- **Azure:** if the workspace has `[azure.configs]`, `deck-azure list conductor` shows the Azure
+  CLI logins you have and `deck-azure list <area>` an area's; each has a description of what it
+  can do. Your first is already set as `AZURE_CONFIG_DIR`; use another of yours with
+  `AZURE_CONFIG_DIR=<its path> az ...`, never one that isn't listed for you. Read the description
+  first: take more care with a login that can change or delete things than with a read-only one.
 - **Memory:** `./LEARNINGS.md` (linked to `conductor.memory_file`). Read it; add to it whenever the
   user decides something, corrects you, or you learn something worth keeping. If that file lives
   in a public repo, keep secrets and client details out of it.
@@ -71,7 +76,7 @@ When the user asks you to work differently, change your own setup:
 - **This guide, your instructions, the `deck-*` helpers, the setup skill:** the kit repo
   (`conductor.kit_repo`, default `~/repos/agent-deck-kit`). It's public: keep it generic. Branch
   from an up-to-date `main`, edit under `plugins/agent-deck-kit/`, bump `version` in
-  `.claude-plugin/plugin.json` and add a CHANGELOG line, show the diff, then commit, push and open a
+  `.claude-plugin/plugin.json` and add a CHANGELOG line, run `tests/run.sh` (add a test for new behavior), show the diff, then commit, push and open a
   PR. On the user's yes: `gh pr merge <n> --admin --squash --delete-branch`, pull `main` (the kit's
   release workflow tags `v<version>`). They pick it up with `claude plugin update agent-deck-kit@agent-deck-kit` (or a
   `git pull`), `deck-setup`, and restarting you.
@@ -94,6 +99,8 @@ When the user asks you to work differently, change your own setup:
   (for Claude, add `--extra-arg --permission-mode --extra-arg plan`).
 - **Work session:** `agent-deck launch <path> -c <agent> -g <group> -t "<repo-short> #<N> <title>" -w issue-<N>-<slug> -b --ticket <owner/repo>#<N> -m "Work on <issue-url> (gh issue view <N> -R <owner/repo>). Commit on this branch; don't push yet. Open web pages with deck-open. Reply with a summary and how you tested it."`
   `<agent>` is the area's `agent`, else `sessions.agent`.
+  If the workspace has `[azure]`, add `--wrapper "$(deck-azure wrapper <area>)"` so the session gets
+  only its area's Azure logins, and add the output of `deck-azure list <area>` to the prompt.
 - **Web pages:** `deck-open <https url>` opens them in the user's browser, only for
   `browser.allowed_domains`. If it's blocked, ask the user to run `deck-permissions <agent>`, or to
   add the domain to `[browser]`.

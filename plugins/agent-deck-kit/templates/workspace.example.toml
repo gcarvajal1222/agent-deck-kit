@@ -9,6 +9,7 @@ name = "orchestrator"              # the session is called conductor-<name>
 agent = "claude"                   # what runs the conductor: claude, codex, pi or hermes
 memory_file = "~/.config/agent-deck/LEARNINGS.md"   # its memory; put it in a synced repo to share it
 kit_repo = "~/repos/agent-deck-kit"  # a git checkout of the kit, where the conductor proposes changes to itself
+azure = []                         # Azure CLI logins it gets, by name from [azure.configs]; first = default
 
 # What runs work sessions (one per issue). An area can override it with its own agent = "...".
 # Any agent Agent Deck runs: claude, codex, opencode, pi, gemini, hermes, ...
@@ -21,6 +22,15 @@ agent = "claude"
 [github]
 mcp = true
 toolsets = "default,projects,labels"   # github-mcp-server toolsets, comma-separated
+
+# Azure CLI logins on this Mac (optional). Each is its own config folder (az login with
+# AZURE_CONFIG_DIR=<path>). The conductor and each area list which ones their sessions get; the
+# first listed is the default, and a session with none gets an empty folder (no login). Describe
+# what each can do: agents read it and take more care with a login that can change or delete.
+# This picks a login; it doesn't enforce one. Limit what each can do with its Azure roles.
+[azure.configs."<name>"]
+path = "~/.azure-<name>"
+description = "<what this login can do, e.g. Reader on the dev subscription>"
 
 # Code review: what deck-diff opens. "vscode" (VS Code diff editor) or "git" (git diff in the terminal).
 [review]
@@ -44,6 +54,7 @@ description = "<what this area's work is about>"
 repos = [
   { repo = "<owner>/<repo>", path = "~/repos/<repo>" },
 ]
+azure = []          # Azure CLI logins its work sessions get, by name from [azure.configs]
 
 # This area's GitHub Projects board, where its planned work lands as issues. Optional: leave it
 # out for an area that doesn't use one. `deck-board-import <url>` prints a filled-in area.

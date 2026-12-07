@@ -74,6 +74,11 @@ subgroups), one line on the work, its repos as `owner/name` with the local clone
   across machines, point it at a file in a synced or private git repo.
 - **Browser** (`[browser]`): which sites sessions may open with `deck-open` (template defaults:
   `github.com`, `portal.azure.com`) and which browser app (default "Google Chrome").
+- **Azure CLI logins** (`[azure.configs.<name>]`, optional): for each config folder they use
+  (`AZURE_CONFIG_DIR`), a name, its `path` and a `description` of what it can do. Then which
+  ones the conductor gets (`[conductor] azure`) and each area's work sessions (`azure` in the
+  area); the first listed is the default, and none means no login. Explain that this picks a
+  login and doesn't enforce it: what each can do is set by its roles in Azure.
 - **Diff editor** (`[review] diff_editor`): `vscode` or `git`.
 - **GitHub MCP** (`[github] mcp`, default true): gives the conductor GitHub's MCP server for
   projects, issues and PRs, signed in with their `gh` login. Needs `brew install github-mcp-server`
