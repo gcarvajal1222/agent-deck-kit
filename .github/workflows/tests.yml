@@ -1,0 +1,18 @@
+# Runs tests/run.sh (the kit's behavior: who gets which Azure login, version checks, script syntax).
+name: tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: tests/run.sh

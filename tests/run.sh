@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Tests for the kit's behavior. Run from anywhere:  tests/run.sh
+#   tests/run.sh --live   also checks, with real Agent Deck sessions, that a session gets exactly
+#                         the AZURE_CONFIG_DIR its wrapper sets and not the launcher's (macOS, needs
+#                         agent-deck; creates two short-lived sessions and removes them)
+# Uses a made-up workspace in a temp folder; never reads or changes your real one.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BIN="$ROOT/plugins/agent-deck-kit/bin"
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+export HOME="$T/home" DECK_WORKSPACE="$T/workspace.toml"; mkdir -p "$HOME"
+pass=0; fail=0
+ok()   { pass=$((pass+1)); echo "ok   $1"; }
+bad()  { fail=$((fail+1)); echo "FAIL $1"; [[ -n "${2:-}" ]] && echo "     $2"; }
+is()   { [[ "$2" == "$3" ]] && ok "$1" || bad "$1" "expected [$3], got [$2]"; }
+has()  { [[ "$2" == *"$3"* ]] && ok "$1" || bad "$1" "[$2] should contain [$3]"; }
+hasnt(){ [[ "$2" != *"$3"* ]] && ok "$1" || bad "$1" "[$2] should not contain [$3]"; }
+fails(){ local d="$1"; shift; "$@" >/dev/null 2>&1 && bad "$d" "command succeeded: $*" || ok "$d"; }
+
+cat > "$DECK_WORKSPACE" <<'TOML'
+[conductor]
+name = "test"
+azure = ["admin", "read"]
+
+[azure.configs.read]
+path = "~/.azure-read"
+description = "Reader on the test subscription"
+
+[azure.configs.admin]
+path = "~/.azure-admin"
+description = "Owner on the test subscription"
+
+[[areas]]
+name = "readers"
+azure = ["read"]
+repos = []
+
+[[areas]]
+name = "nothing"
+repos = []
+TOML
+
+echo "# deck-config"
+is  "prints a value"                   "$("$BIN/deck-config" '.conductor.name')" "test"
+is  "passes jq options before filter"  "$("$BIN/deck-config" --arg a readers '.areas[] | select(.name == $a) | .azure[0]')" "read"
+
+echo "# deck-azure: who gets which login"
+w="$("$BIN/deck-azure" wrapper conductor)"
+is    "conductor gets its first login"           "$w" "env AZURE_CONFIG_DIR=$HOME/.azure-admin {command}"
+w="$("$BIN/deck-azure" wrapper readers)"
+is    "area gets its own login"                  "$w" "env AZURE_CONFIG_DIR=$HOME/.azure-read {command}"
+hasnt "area never gets a login it isn't given"   "$w" "azure-admin"
+l="$("$BIN/deck-azure" list readers)"
+hasnt "area's list leaves out other logins"      "$l" "admin"
+has   "list shows what a login can do"           "$l" "Reader on the test subscription"
+is    "conductor's list keeps its order"         "$("$BIN/deck-azure" list conductor | cut -f1 | tr '\n' ' ')" "admin read "
+w="$("$BIN/deck-azure" wrapper nothing)"
+is    "no logins means the empty folder"         "$w" "env AZURE_CONFIG_DIR=$HOME/.config/agent-deck/azure-none {command}"
+hasnt "no logins never falls back to ~/.azure"   "$w" "$HOME/.azure "
+[[ -d "$HOME/.config/agent-deck/azure-none" ]] && ok "the empty folder exists" || bad "the empty folder exists"
+has   "list says when there are none"            "$("$BIN/deck-azure" list nothing)" "(none"
+fails "an unknown area is an error"              "$BIN/deck-azure" wrapper no-such-area
+"$BIN/deck-azure" check && ok "check passes when every name exists" || bad "check passes when every name exists"
+
+echo "# deck-azure: mistakes in the workspace"
+cp "$DECK_WORKSPACE" "$T/good.toml"
+sed 's/azure = \["read"\]/azure = ["typo"]/' "$T/good.toml" > "$DECK_WORKSPACE"
+fails "check fails on a name not in [azure.configs]"  "$BIN/deck-azure" check
+fails "wrapper fails on a name not in [azure.configs]" "$BIN/deck-azure" wrapper readers
+cp "$T/good.toml" "$DECK_WORKSPACE"
+is    "a path with spaces stays one argument" \
+      "$(sed 's#~/.azure-read#~/my azure#' "$T/good.toml" > "$DECK_WORKSPACE"; "$BIN/deck-azure" wrapper readers)" \
+      "env AZURE_CONFIG_DIR=$HOME/my\\ azure {command}"
+cp "$T/good.toml" "$DECK_WORKSPACE"
+
+echo "# templates and scripts"
+tpl="$ROOT/plugins/agent-deck-kit/templates/workspace.example.toml"
+DECK_WORKSPACE="$tpl" "$BIN/deck-config" . >/dev/null 2>&1 && ok "the template is valid TOML" || bad "the template is valid TOML"
+grep -q '<[a-z|-]*>' "$tpl" && ok "the template has <placeholders> (so deck-setup refuses it as is)" || bad "the template has <placeholders>"
+for s in "$BIN"/deck-* "$ROOT"/.github/scripts/*.sh "$ROOT"/install.sh; do
+  bash -n "$s" 2>/dev/null && ok "syntax: $(basename "$s")" || bad "syntax: $(basename "$s")"
+done
+
+echo "# check-version.sh"
+g="$T/repo"; mkdir -p "$g/plugins/agent-deck-kit/.claude-plugin"; cd "$g" && git init -q && git config user.email t@t && git config user.name t
+echo '{"version":"1.0.0"}' > plugins/agent-deck-kit/.claude-plugin/plugin.json; printf '## 1.0.0\n' > CHANGELOG.md; echo a > README.md
+git add -A && git commit -qm base && git branch -q base
+cv="$ROOT/.github/scripts/check-version.sh"
+echo b >> README.md && git commit -qam docs
+"$cv" base >/dev/null && ok "docs-only change needs no bump" || bad "docs-only change needs no bump"
+echo x > plugins/agent-deck-kit/x && git add -A && git commit -qm change
+fails "plugin change without a bump fails" "$cv" base
+echo '{"version":"0.9.0"}' > plugins/agent-deck-kit/.claude-plugin/plugin.json && printf '## 0.9.0\n' >> CHANGELOG.md && git commit -qam lower
+fails "a lower version fails" "$cv" base
+echo '{"version":"1.1.0"}' > plugins/agent-deck-kit/.claude-plugin/plugin.json && git commit -qam nochangelog
+fails "a bump without a CHANGELOG section fails" "$cv" base
+printf '## 1.1.0\n' >> CHANGELOG.md && git commit -qam ok
+"$cv" base >/dev/null && ok "a bump with a CHANGELOG section passes" || bad "a bump with a CHANGELOG section passes"
+cd "$ROOT"
+
+if [[ "${1:-}" == "--live" ]]; then
+  echo "# live: Agent Deck sessions get only their wrapper's login"
+  HOME="$(eval echo ~"$(id -un)")"; export HOME; unset DECK_WORKSPACE
+  out="$T/live"; mkdir -p "$out"; id="deck-test-$$"
+  for kind in wrapped plain; do
+    args=(-t "$id-$kind" -c "sh -c 'echo \"[\$AZURE_CONFIG_DIR]\" > $out/$kind; sleep 30'")
+    [[ $kind == wrapped ]] && args+=(--wrapper "env AZURE_CONFIG_DIR=/allowed {command}")
+    AZURE_CONFIG_DIR=/launcher agent-deck add "$out" "${args[@]}" >/dev/null 2>&1
+    AZURE_CONFIG_DIR=/launcher agent-deck session start "$id-$kind" >/dev/null 2>&1
+  done
+  for _ in $(seq 15); do [[ -s $out/wrapped && -s $out/plain ]] && break; sleep 1; done
+  is    "a wrapped session gets the wrapper's login"      "$(cat "$out/wrapped" 2>/dev/null)" "[/allowed]"
+  hasnt "a session never inherits the launcher's login"   "$(cat "$out/plain" 2>/dev/null)" "/launcher"
+  for kind in wrapped plain; do agent-deck session stop "$id-$kind" >/dev/null 2>&1; agent-deck remove "$id-$kind" >/dev/null 2>&1; done
+fi
+
+echo; echo "$pass passed, $fail failed"
+[[ $fail == 0 ]]

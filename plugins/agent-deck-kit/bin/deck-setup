@@ -12,7 +12,9 @@
 #      (claude, codex, pi or hermes), with this kit's POLICY.md and INSTRUCTIONS.md,
 #      without the heartbeat or standing-orders timers.
 #   4. Links the conductor's LEARNINGS.md (its memory) to [conductor] memory_file.
-#   5. If [github] mcp = true, gives the conductor GitHub's MCP server (deck-github-mcp, signed
+#   5. If the workspace has [azure], gives the conductor its Azure CLI logins (a session wrapper that
+#      sets AZURE_CONFIG_DIR; takes effect when the conductor restarts).
+#   6. If [github] mcp = true, gives the conductor GitHub's MCP server (deck-github-mcp, signed
 #      in with your gh login) as "github": Claude (local scope, conductor folder only) or Codex.
 #
 # It does not change any agent's permission or sandbox settings: run `deck-permissions`
@@ -96,7 +98,21 @@ if [[ "$(readlink "$DIR/LEARNINGS.md" 2>/dev/null)" != "$MEMORY" ]]; then
   ln -sf "$MEMORY" "$DIR/LEARNINGS.md"
 fi
 
-# --- 5. GitHub MCP server -----------------------------------------------------------
+# --- 5. Azure CLI logins ------------------------------------------------------------
+if [[ "$(cfg 'has("azure")')" == "true" ]]; then
+  "$BIN_SRC/deck-azure" check
+  want="$("$BIN_SRC/deck-azure" wrapper conductor)"
+  have="$(agent-deck session show --json "conductor-$NAME" | jq -r '.wrapper // ""')"
+  if [[ "$have" == "$want" ]]; then :
+  elif [[ -z "$have" || "$have" == "env AZURE_CONFIG_DIR="* ]]; then
+    say "Giving the conductor its Azure CLI logins (restart it to apply)"
+    agent-deck session set "conductor-$NAME" wrapper "$want"
+  else
+    echo "Warning: conductor-$NAME already has a wrapper ($have); not adding the Azure login." >&2
+  fi
+fi
+
+# --- 6. GitHub MCP server -----------------------------------------------------------
 if [[ "$(cfg '.github.mcp // false')" == "true" ]]; then
   say "Giving the conductor GitHub's MCP server (projects, issues, PRs)"
   command -v github-mcp-server >/dev/null || echo "Warning: github-mcp-server isn't installed: brew install github-mcp-server" >&2

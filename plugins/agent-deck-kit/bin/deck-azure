@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# deck-azure: which Azure CLI logins a session gets, from [azure.configs] in the workspace.
+#   deck-azure list <conductor|area>      its logins: name, folder and description (first = default)
+#   deck-azure wrapper <conductor|area>   an Agent Deck --wrapper that sets AZURE_CONFIG_DIR
+#   deck-azure check                      every name used by the conductor or an area exists
+# A session with no logins gets an empty folder, so it never falls back to ~/.azure.
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+cfg() { "$here/deck-config" "$@"; }
+NONE="$HOME/.config/agent-deck/azure-none"
+usage="Usage: deck-azure list|wrapper <conductor|area> | deck-azure check"
+
+names() {   # the config names a role may use
+  if [[ "$1" == conductor ]]; then cfg '.conductor.azure // [] | .[]'
+  else
+    cfg --arg a "$1" '.areas[]? | select(.name == $a) | .name' | grep -q . || { echo "No area named '$1'." >&2; exit 1; }
+    cfg --arg a "$1" '.areas[] | select(.name == $a) | .azure // [] | .[]'
+  fi
+}
+path_of() {
+  local p; p="$(cfg --arg n "$1" '.azure.configs[$n].path // empty')"
+  [[ -n "$p" ]] || { echo "No [azure.configs.$1] with a path in the workspace." >&2; exit 1; }
+  echo "${p/#\~/$HOME}"
+}
+
+case "${1:-}" in
+  list)
+    [[ -n "${2:-}" ]] || { echo "$usage" >&2; exit 1; }
+    n=0
+    while IFS= read -r name; do
+      [[ -z "$name" ]] && continue
+      printf '%s\t%s\t%s\n' "$name" "$(path_of "$name")" "$(cfg --arg n "$name" '.azure.configs[$n].description // ""')"
+      n=$((n+1))
+    done < <(names "$2")
+    [[ $n -gt 0 ]] || echo "(none: AZURE_CONFIG_DIR is an empty folder, $NONE)" ;;
+  wrapper)
+    [[ -n "${2:-}" ]] || { echo "$usage" >&2; exit 1; }
+    first="$(names "$2" | head -1)"
+    if [[ -n "$first" ]]; then dir="$(path_of "$first")"; else mkdir -p "$NONE"; dir="$NONE"; fi
+    printf 'env AZURE_CONFIG_DIR=%q {command}\n' "$dir" ;;
+  check)
+    ok=1
+    while IFS= read -r name; do
+      [[ -z "$name" ]] && continue
+      cfg --arg n "$name" '.azure.configs[$n].path // empty' | grep -q . || { echo "Azure config '$name' is used but not in [azure.configs]." >&2; ok=0; }
+    done < <({ cfg '.conductor.azure // [] | .[]'; cfg '.areas[]?.azure // [] | .[]'; } | sort -u)
+    [[ $ok == 1 ]] ;;
+  *) echo "$usage" >&2; exit 1 ;;
+esac

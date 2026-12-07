@@ -1,6 +1,6 @@
 {
   "name": "agent-deck-kit",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Agent Deck conductor kit: plan work as GitHub issues, one session per issue, on Claude, Codex, Pi or Hermes. Setup skill, conductor policy, deck-* commands.",
   "author": {
     "name": "gcarvajal1222"

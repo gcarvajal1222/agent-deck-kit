@@ -14,6 +14,10 @@ Agent Deck conductor when it improves itself.
   workspace file, not to this repo. The repo's own owner and install links are the exception.
 - Keep it **agent-neutral**: rules in `conductor/POLICY.md` must work for Claude, Codex, Pi and
   Hermes. Put agent-specific bits (permissions, sandbox) in `bin/deck-permissions`.
+- **Test behavior.** `tests/run.sh` checks what the kit promises, above all who gets which access
+  (an area's sessions never get a login it isn't given). Run it before every PR, and
+  `tests/run.sh --live` after changing how sessions are launched (it starts and removes two real
+  Agent Deck sessions). Add a test with every new behavior. CI runs `tests/run.sh` on each PR.
 - Commands are plain bash (+ jq, Python 3.11+ for TOML), macOS first. Run `bash -n` on scripts you change.
 - Every change: bump `version` in `plugins/agent-deck-kit/.claude-plugin/plugin.json`, add a
   CHANGELOG.md line, run `claude plugin validate .` and `claude plugin validate plugins/agent-deck-kit`.
