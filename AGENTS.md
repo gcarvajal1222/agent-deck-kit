@@ -22,6 +22,9 @@ Agent Deck conductor when it improves itself.
   `tests/run.sh --live` after changing how sessions are launched (it starts and removes two real
   Agent Deck sessions). Add a test with every new behavior. CI runs `tests/run.sh` on each PR.
 - Commands are plain bash (+ jq), macOS first. Run `bash -n` on scripts you change.
+- **Dependencies are declared.** Anything a `deck-*` command needs goes in `plugins/agent-deck-kit/Brewfile`
+  (or, if only some settings need it, in `deck-doctor`'s optional checks). Tests fail on a
+  dependency that isn't declared.
 - **One Python version.** Python runs only through `bin/deck-python`, which uses exactly the version
   in `plugins/agent-deck-kit/.python-version` and never falls back to another (CI uses the same
   file). To move to a new version, change that file in a PR and run the tests on it.

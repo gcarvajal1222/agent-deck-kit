@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# deck-doctor: check that everything agent-deck-kit depends on is installed.
+#   deck-doctor              check; exits 1 if something required is missing
+#   deck-doctor --install    install what's missing from the kit's Brewfile (brew bundle)
+# Required: the kit's Brewfile (agent-deck, gh, jq, git, the pinned Python, github-mcp-server).
+# Optional, by your workspace: VS Code's `code` (diff editor "vscode"), your agents' CLIs.
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+brewfile="$here/../Brewfile"
+missing=0
+row() { printf '  %-4s %-18s %s\n' "$1" "$2" "$3"; }
+need() {   # need <command> <install hint>
+  if command -v "$1" >/dev/null; then row ok "$1" "$(command -v "$1")"
+  else row MISS "$1" "install: $2"; missing=1; fi
+}
+
+if [[ "${1:-}" == "--install" ]]; then
+  command -v brew >/dev/null || { echo "Homebrew isn't installed: https://brew.sh" >&2; exit 1; }
+  brew bundle --file="$brewfile"
+  exec "$0"
+fi
+
+echo "Required:"
+need agent-deck "brew install asheshgoplani/tap/agent-deck"
+need gh "brew install gh"
+need jq "brew install jq"
+need git "brew install git"
+if py="$("$here/deck-python" --path 2>/dev/null)"; then row ok "python $("$here/deck-python" --version-wanted)" "$py"
+else row MISS "python $("$here/deck-python" --version-wanted)" "install: brew install python@$("$here/deck-python" --version-wanted)"; missing=1; fi
+
+# Optional: only what your workspace turns on (skipped when there's no workspace yet).
+if ws="$("$here/deck-config" -c . 2>/dev/null)"; then
+  echo "For your settings:"
+  if [[ "$(jq -r '.github.mcp // false' <<<"$ws")" == true ]]; then need github-mcp-server "brew install github-mcp-server"; fi
+  if [[ "$(jq -r '.review.diff_editor // ""' <<<"$ws")" == vscode ]]; then need code "brew install --cask visual-studio-code, then in VS Code: Shell Command: Install 'code' command in PATH"; fi
+  for a in $(jq -r '[.conductor.agent, .sessions.agent] | map(select(. != null)) | unique | .[]' <<<"$ws"); do
+    need "$a" "agent-deck harness list shows how"
+  done
+fi
+
+if [[ $missing == 1 ]]; then echo; echo "Something is missing. Install it with: deck-doctor --install"; exit 1; fi
+echo; echo "All set."

@@ -23,6 +23,8 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 | `bin/deck-diff` | Opens a session's changes in the VS Code diff editor (or `git diff`). |
 | `bin/deck-open` | Opens https pages in your browser, only for the sites you allow. |
 | `bin/deck-config` | Prints your workspace as JSON. |
+| `Brewfile` | Everything the kit needs from Homebrew (agent-deck, gh, jq, git, the pinned Python, github-mcp-server). |
+| `bin/deck-doctor` | Checks that all of it is installed, plus what your settings turn on (VS Code, your agents); `--install` installs what's missing. `deck-setup` runs it first. |
 | `bin/deck-python` | Runs the one Python version the kit is tested with (pinned in `.python-version`), so it behaves the same on every machine. |
 | `bin/deck-settings` | Where your two settings files are (`workspace.toml` and Agent Deck's `config.toml`); `open` opens them in your editor, `show` prints them. |
 | `commands/deck-settings.md` | The `/deck-settings` slash command in Claude Code: a summary of your settings, or `/deck-settings open` to edit them. |
@@ -103,6 +105,12 @@ Open `agent-deck`, select `conductor-<name>`, press Enter, and say:
   to have it push and open a PR
 - "add an area for …", "allow this site", "switch to codex", "change your rules to …" to change
   the setup itself (it edits your private workspace, or opens a PR here, and waits for your yes)
+
+## Dependencies
+
+What the kit needs is in [`plugins/agent-deck-kit/Brewfile`](plugins/agent-deck-kit/Brewfile).
+`deck-doctor` checks it (and VS Code or your agents' CLIs when your settings use them);
+`deck-doctor --install` installs what's missing. `deck-setup` won't run until it's all there.
 
 ## Python
 

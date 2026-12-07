@@ -7,6 +7,10 @@
   `deck-config` and `deck-board-import` use it and no longer fall back to whatever `python3` is
   installed (on a Mac that's Apple's 3.9, which can't read TOML). `deck-setup` stops with
   install steps if it's missing, and CI tests on the same version.
+- Dependencies are declared: the kit's `Brewfile` lists what it needs (agent-deck, gh, jq, git,
+  Python 3.13, github-mcp-server). New `deck-doctor` checks them, plus VS Code and your agents'
+  CLIs when your settings use them; `deck-doctor --install` installs what's missing. `deck-setup`
+  runs it first.
 
 ## 0.7.0
 

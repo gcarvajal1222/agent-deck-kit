@@ -32,8 +32,8 @@ say() { printf "\n\033[1;34m==> %s\033[0m\n" "$*"; }
 cfg() { "$BIN_SRC/deck-config" "$1"; }
 
 command -v agent-deck >/dev/null || { echo "agent-deck isn't installed: brew install asheshgoplani/tap/agent-deck" >&2; exit 1; }
-"$BIN_SRC/deck-python" --path >/dev/null   # stops here, with how to install it, if the pinned Python is missing
 cfg . >/dev/null   # stops here if there's no workspace file
+"$BIN_SRC/deck-doctor" || { echo "deck-setup needs these first: deck-doctor --install" >&2; exit 1; }
 if cfg . | grep -q '<[a-z|-]*>'; then
   echo "The workspace still has <placeholders>. Fill them in first:" >&2
   cfg . | grep -n '<[a-z|-]*>' >&2; exit 1

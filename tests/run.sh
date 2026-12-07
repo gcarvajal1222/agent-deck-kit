@@ -157,13 +157,31 @@ is    "deck-python reports the pinned version"       "$("$BIN/deck-python" --ver
 is    "deck-python runs exactly that version"        "$("$BIN/deck-python" -c 'import sys; print("%d.%d" % sys.version_info[:2])')" "$want"
 is    "CI tests on the same version"                 "$(grep -c 'python-version-file: plugins/agent-deck-kit/.python-version' "$ROOT/.github/workflows/tests.yml")" "1"
 for s in "$K"/bin/deck-*; do
-  [[ $(basename "$s") == deck-python ]] && continue
+  case $(basename "$s") in deck-python|deck-doctor) continue ;; esac   # deck-doctor only names it in messages
   hasnt "$(basename "$s") runs no Python except deck-python" "$(grep -v '^ *#' "$s" | grep -E '(^|[^-])python' || true)" "python"
 done
 fake="$T/nopy"; mkdir -p "$fake/bin" "$fake/.."; cp "$BIN/deck-python" "$fake/bin/"; echo "3.1" > "$fake/.python-version"
 out="$(PATH=/usr/bin:/bin "$fake/bin/deck-python" -c 1 2>&1)"; rc=$?
 is    "a missing version fails, no fallback"         "$rc" "1"
 has   "and says how to install it"                   "$out" "brew install python@3.1"
+
+# --- dependencies are declared and checked ---
+bf="$K/Brewfile"
+has   "Brewfile installs the pinned Python"          "$(cat "$bf")" "brew \"python@$want\""
+for d in agent-deck gh jq git github-mcp-server; do
+  has "Brewfile declares $d"                         "$(grep -v '^ *#' "$bf")" "$d\""
+  has "deck-doctor checks $d"                        "$(cat "$BIN/deck-doctor")" "$d"
+done
+used="$(cat "$K"/bin/deck-* | grep -v '^ *#' | grep -oE '(^|[ ($|])(agent-deck|gh|jq|git|github-mcp-server|code|az|curl|uv|node|npm|yq) ' | tr -d ' ($|' | sort -u)"
+for c in $used; do
+  has "deck-doctor knows $c (used by a deck-* command)" "$(cat "$BIN/deck-doctor" "$BIN/deck-python")" "$c"
+done
+nb="$T/nobin"; mkdir -p "$nb"; for c in bash env dirname readlink tr cat sed grep printf jq; do ln -sf "$(command -v $c)" "$nb/$c"; done
+out="$(PATH="$nb" "$BIN/deck-doctor" 2>&1)"; rc=$?
+is    "deck-doctor fails when something is missing"  "$rc" "1"
+has   "and says how to install it"                   "$out" "brew install gh"
+has   "and points to --install"                      "$out" "deck-doctor --install"
+has   "deck-setup runs deck-doctor first"            "$(cat "$BIN/deck-setup")" '"$BIN_SRC/deck-doctor"'
 
 if [[ "${1:-}" == "--live" ]]; then
   echo "# live: Agent Deck sessions get only their wrapper's login"
