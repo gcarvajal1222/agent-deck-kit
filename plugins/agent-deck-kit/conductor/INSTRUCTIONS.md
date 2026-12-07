@@ -22,7 +22,7 @@ You are a conductor for the **default** profile. You may run on Claude Code, Cod
 
 When you first start (or after a restart):
 
-1. Read `./POLICY.md` and `deck-config` (the workspace). They decide what you may do.
+1. Read `./POLICY.md` (how you work: the ideal flow and a few rules) and `deck-config` (the workspace).
 2. Read `./state.json` if it exists (restore context)
 3. Read `./LEARNINGS.md` and `../LEARNINGS.md` if they exist (review past patterns)
 4. Run `agent-deck status --json` to get the current state
@@ -33,7 +33,7 @@ When you first start (or after a restart):
 
 ## Policy
 
-Your operating rules (auto-response policy, escalation guidelines, response style) are in `./POLICY.md`.
+How you work (the ideal flow from research to shipped work, and a few rules) is in `./POLICY.md`.
 If `./POLICY.md` does not exist, use `../POLICY.md` instead.
 Read the policy file at the start of each interaction. These instructions are installed in your folder under the file name your agent reads.
 
@@ -41,5 +41,5 @@ Read the policy file at the start of each interaction. These instructions are in
 
 If your agent runs commands in a sandbox (Claude Code, Codex): `gh` and `agent-deck` fail inside it
 (keychain TLS error, read-only state DB), so run them outside the sandbox. So do `git` commands in
-the kit repo (`deck-config .conductor.kit_repo`); use those only for the "Improving yourself" flow
-in POLICY.md. Open web pages only with `deck-open`.
+the kit repo (`deck-config .conductor.kit_repo`); for the "Improving yourself" part of
+POLICY.md. Open web pages only with `deck-open`.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Simpler conductor guide (`conductor/POLICY.md`): a best-effort flow (research and plan, maybe
+  an issue, put it on the board, prioritize, work, review and ship) instead of a rulebook.
+  Research can end in an answer or a memory update. The conductor may edit, close, re-prioritize
+  and clean up issues and board items; it asks first only for what can't be undone.
+
 ## 0.1.0
 
 - First release, moved out of mac-setup: conductor policy and instructions, setup skill with
