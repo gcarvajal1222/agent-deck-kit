@@ -24,6 +24,9 @@ full walkthrough below.
 
 - **"What's my configuration?"** Run `deck-config` and summarize in plain words: conductor and
   work-session agents, each area with its repos and board, browser sites and diff editor.
+- **"Open my settings"** (or "where are my settings?"): `deck-settings open` opens the workspace
+  and Agent Deck's `config.toml` in their editor (run it outside your sandbox); `deck-settings`
+  alone prints where they are. In Claude Code, `/deck-settings` does the same.
 - **"Change ..."** (add or remove an area, repo, board or site; switch agent): edit only the
   workspace file. Show the change and wait for their OK, back it up to
   `workspace.toml.backup-<date>`, write it, check it with `deck-config . >/dev/null`, and run

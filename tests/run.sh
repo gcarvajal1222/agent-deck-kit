@@ -132,6 +132,24 @@ echo '{bad' > "$ph/.claude/settings.json"
 fails "dry run fails on a broken settings file"      env HOME="$ph" "$P" --dry-run claude
 has   "codex dry run shows the rule"                 "$(HOME="$ph" "$P" --dry-run codex 2>&1)" "prefix_rule"
 
+# --- deck-settings ---
+S="$BIN/deck-settings"; export DECK_CONFIG="$T/agent-deck-config.toml"
+out="$("$S")"
+has   "lists the workspace and says it exists"       "$out" "workspace  ok"
+has   "says when Agent Deck's config is missing"     "$out" "config     missing"
+is    "path prints the workspace path"               "$("$S" path workspace)" "$DECK_WORKSPACE"
+is    "path prints the config path"                  "$("$S" path config)" "$DECK_CONFIG"
+fails "an unknown file name is an error"             "$S" path nope
+fails "show stops on an unknown file name"           "$S" show nope
+is    "show prints the one file it's given"          "$("$S" show workspace)" "$(cat "$DECK_WORKSPACE")"
+fails "open refuses a missing file"                  "$S" open config
+echo 'theme = "dark"' > "$DECK_CONFIG"
+has   "show prints both files with headers"          "$("$S" show)" "# ==> $DECK_CONFIG"
+hasnt "runs in macOS bash 3.2: no mapfile"           "$(cat "$S")" "mapfile"
+hasnt "runs in a sandbox: no process substitution"   "$(grep -v '^ *#' "$S")" "<("
+has   "the slash command runs deck-settings"         "$(cat "$ROOT/plugins/agent-deck-kit/commands/deck-settings.md")" "deck-settings open"
+unset DECK_CONFIG
+
 if [[ "${1:-}" == "--live" ]]; then
   echo "# live: Agent Deck sessions get only their wrapper's login"
   HOME="$(eval echo ~"$(id -un)")"; export HOME; unset DECK_WORKSPACE

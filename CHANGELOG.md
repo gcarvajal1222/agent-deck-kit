@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- `/deck-settings` slash command and `deck-settings` command for your two settings files: the
+  workspace (`workspace.toml`) and Agent Deck's own `config.toml`. With no arguments it says where
+  they are (and summarizes them, in the slash command); `open` opens them in your editor (VS Code
+  when your diff editor is vscode); `show` prints them; `path` prints one path for scripts.
+
 ## 0.6.1
 
 - `deck-permissions --dry-run claude` works inside a sandboxed agent session. It used
