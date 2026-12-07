@@ -23,10 +23,12 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 | `bin/deck-diff` | Opens a session's changes in the VS Code diff editor (or `git diff`). |
 | `bin/deck-open` | Opens https pages in your browser, only for the sites you allow. |
 | `bin/deck-config` | Prints your workspace as JSON. |
+| `bin/deck-defaults` | Installs the kit's default Agent Deck settings (`~/.config/agent-deck/config.toml`) if you have none; never overwrites yours. `--diff` compares. |
 | `bin/deck-azure` | Which Azure CLI logins (`AZURE_CONFIG_DIR` folders) the conductor and each area's sessions get. |
 | `bin/deck-github-mcp` | Starts GitHub's MCP server (projects, issues, PRs) signed in with your `gh` login; `deck-setup` gives it to the conductor. |
 | `conductor/POLICY.md` | How the conductor works: a best-effort flow (research, plan, issue, board, prioritize, work, ship), reporting, improving itself through PRs, and a few rules. Same for every agent. |
 | `conductor/INSTRUCTIONS.md` | The conductor's startup instructions; Agent Deck installs it as the file your agent reads (CLAUDE.md, AGENTS.md). |
+| `templates/agent-deck.config.toml` | Default Agent Deck settings (theme, tmux mouse off so Cmd+C copies, trusted worktree folders, ...). |
 | `templates/workspace.example.toml` | Template for your private `~/.config/agent-deck/workspace.toml`. |
 | `conductor/LEARNINGS.md` | Shared learnings: general know-how about the conductor's work, read by every conductor. Changes go through a PR. |
 | `templates/LEARNINGS.md` | Starting point for your personal memory (`~/.config/agent-deck/LEARNINGS.md`). |
