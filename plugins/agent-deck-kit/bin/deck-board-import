@@ -8,9 +8,8 @@
 # ~/.config/agent-deck/workspace.toml. The area name defaults to the board's title.
 set -euo pipefail
 url="${1:?Usage: deck-board-import <board url> [area-name]}"
-py=/opt/homebrew/bin/python3.13
-[[ -x $py ]] || py=$(command -v python3.13 || command -v python3)
-exec "$py" - "$url" "${2:-}" <<'PY'
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+exec "$here/deck-python" - "$url" "${2:-}" <<'PY'
 import json, os, re, subprocess, sys
 
 url = sys.argv[1]

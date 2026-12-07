@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# deck-python: run the one Python version the kit is tested with, so every machine behaves the
+# same. The version is in the plugin's .python-version (a newer or older Python may break things).
+#   deck-python [python args...]     run it, e.g. deck-python -c 'import tomllib'
+#   deck-python --path               print the interpreter it uses
+#   deck-python --version-wanted     print the pinned version
+# Looks for python<version> in Homebrew, on PATH, then in uv's Pythons. Never falls back to
+# another version: if it isn't installed, it says how to install it and fails.
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+want="$(tr -d '[:space:]' < "$here/../.python-version")"
+[[ "${1:-}" == "--version-wanted" ]] && { echo "$want"; exit 0; }
+
+py=""
+for c in "/opt/homebrew/bin/python$want" "/usr/local/bin/python$want" "$(command -v "python$want" || true)" \
+         "$(command -v uv >/dev/null && uv python find "$want" 2>/dev/null || true)"; do
+  [[ -n "$c" && -x "$c" ]] || continue
+  [[ "$("$c" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null)" == "$want" ]] && { py="$c"; break; }
+done
+if [[ -z "$py" ]]; then
+  echo "agent-deck-kit needs Python $want, which isn't installed. Install it with:" >&2
+  echo "  brew install python@$want      (or: uv python install $want)" >&2
+  exit 1
+fi
+[[ "${1:-}" == "--path" ]] && { echo "$py"; exit 0; }
+exec "$py" "$@"

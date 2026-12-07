@@ -15,4 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # The same Python as on every machine: the version pinned in .python-version.
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: plugins/agent-deck-kit/.python-version
       - run: tests/run.sh

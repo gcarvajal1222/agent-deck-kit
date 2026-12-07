@@ -1,0 +1,12 @@
+# What agent-deck-kit needs. Install it all with:  deck-doctor --install
+# (or: brew bundle --file=<this file>). deck-doctor checks these and the optional ones below.
+tap "asheshgoplani/tap"
+brew "asheshgoplani/tap/agent-deck"  # Agent Deck itself (brings tmux)
+brew "gh"                            # GitHub: issues, boards, PRs
+brew "jq"                            # JSON in every deck-* command
+brew "git"                           # worktrees and diffs
+brew "python@3.13"                   # must match .python-version (deck-python runs only that version)
+brew "github-mcp-server"             # the conductor's GitHub MCP (when [github] mcp = true)
+# Optional, by your settings (deck-doctor tells you if you need them):
+#   cask "visual-studio-code"        when [review] diff_editor = "vscode" (needs its `code` command)
+#   your agents' CLIs (claude, codex, pi, hermes): `agent-deck harness list` shows how

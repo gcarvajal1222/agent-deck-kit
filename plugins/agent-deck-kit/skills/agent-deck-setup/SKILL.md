@@ -36,10 +36,10 @@ full walkthrough below.
 
 ## 1. Check the basics
 
-Run and report only what's missing:
+Run `deck-doctor` first: it checks every dependency and prints how to install what's missing (`deck-doctor --install` does it). Then run and report only what's missing:
 - `agent-deck --version` (install: `brew install asheshgoplani/tap/agent-deck`), `gh auth status`
   (needs the `project` scope; if missing, give the user `gh auth refresh -s project,read:org`),
-  `python3.13 --version` (or any Python 3.11+), and `code --version` if they want VS Code diffs.
+  `deck-python --path` (the kit needs exactly the Python version in its `.python-version`; if missing it prints how to install it), and `code --version` if they want VS Code diffs.
 - `agent-deck harness list` shows which agents are installed.
 - If `~/.config/agent-deck/workspace.toml` exists, show a short summary (`deck-config`) and ask
   what to change. Then only walk through the parts they want to change.

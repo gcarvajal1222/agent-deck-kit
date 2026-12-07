@@ -33,6 +33,7 @@ cfg() { "$BIN_SRC/deck-config" "$1"; }
 
 command -v agent-deck >/dev/null || { echo "agent-deck isn't installed: brew install asheshgoplani/tap/agent-deck" >&2; exit 1; }
 cfg . >/dev/null   # stops here if there's no workspace file
+"$BIN_SRC/deck-doctor" || { echo "deck-setup needs these first: deck-doctor --install" >&2; exit 1; }
 if cfg . | grep -q '<[a-z|-]*>'; then
   echo "The workspace still has <placeholders>. Fill them in first:" >&2
   cfg . | grep -n '<[a-z|-]*>' >&2; exit 1
