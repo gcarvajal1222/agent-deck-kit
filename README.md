@@ -87,3 +87,7 @@ Open `agent-deck`, select `conductor-<name>`, press Enter, and say:
 
 `plugins/agent-deck-kit/.claude-plugin/plugin.json` holds the version. Each release is a git tag
 `v<version>` with a line in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Changes to `main` go through pull requests; see [AGENTS.md](AGENTS.md).

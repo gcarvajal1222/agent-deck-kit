@@ -12,4 +12,6 @@ Agent Deck conductor when it improves itself.
 - Commands are plain bash (+ jq, Python 3.11+ for TOML), macOS first. Run `bash -n` on scripts you change.
 - Every change: bump `version` in `plugins/agent-deck-kit/.claude-plugin/plugin.json`, add a
   CHANGELOG.md line, run `claude plugin validate .` and `claude plugin validate plugins/agent-deck-kit`.
-- Changes go through a PR; merge only when the user says so. After merging, tag `v<version>`.
+- Changes go through a PR: `main` is protected (no direct pushes or force pushes; a PR needs the
+  owner's review per `.github/CODEOWNERS`, and only the owner can merge without it). Merge only
+  when the user says so. After merging, tag `v<version>`.
