@@ -6,6 +6,9 @@
   an issue, put it on the board, prioritize, work, review and ship) instead of a rulebook.
   Research can end in an answer or a memory update. The conductor may edit, close, re-prioritize
   and clean up issues and board items; it asks first only for what can't be undone.
+- GitHub's MCP server for the conductor: `deck-github-mcp` starts `github-mcp-server` with the
+  projects toolset, signed in with your `gh` login (no stored token). `[github] mcp = true` in the
+  workspace; `deck-setup` registers it for a Claude or Codex conductor.
 
 ## 0.1.0
 

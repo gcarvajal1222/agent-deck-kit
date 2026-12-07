@@ -73,6 +73,10 @@ When the user asks you to work differently, change your own setup:
 
 ## Cookbook
 
+- **GitHub:** if you have the `github` MCP server (`[github] mcp` in the workspace), prefer its
+  tools for the board and issues: `projects_list`, `projects_get`, `projects_write` for board
+  items, fields and status; the issue, PR and label tools for the rest. `gh` works too, and is the
+  fallback.
 - **Board ids:** owner and number come from `board.url`; field and option ids from
   `gh project field-list <number> --owner <owner> --format json`.
 - **Create an issue and put it on the board:**

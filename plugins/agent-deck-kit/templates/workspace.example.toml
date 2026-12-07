@@ -34,6 +34,13 @@ milestones = []     # milestones in use
 views = []          # e.g. [{ name = "Board", layout = "board", group_by = ["Status"] }]
 notes = ""          # anything else the conductor should know about the board
 
+# GitHub's MCP server for the conductor (projects, issues, PRs, labels). deck-setup registers
+# `deck-github-mcp` (signed in with your gh login; no token is stored) for Claude or Codex.
+# Needs: brew install github-mcp-server, and gh auth refresh -s project,read:org.
+[github]
+mcp = true
+toolsets = "default,projects,labels"   # github-mcp-server toolsets, comma-separated
+
 # Code review: what deck-diff opens. "vscode" (VS Code diff editor) or "git" (git diff in the terminal).
 [review]
 diff_editor = "vscode"

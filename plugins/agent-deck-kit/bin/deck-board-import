@@ -105,6 +105,7 @@ print("views = [" + ", ".join(f'{{ name = {q(v["name"])}, layout = {q(v["layout"
 for name, opts in other_fields.items():
     print(f"# other field {q(name)}: {q(opts)}")
 print('notes = ""\n')
+print('[github]\nmcp = true\ntoolsets = "default,projects,labels"\n')
 print('[review]\ndiff_editor = "vscode"\n')
 print(f"# Repos found on the board: {len(repos)}. Split them into areas (teams) as you like.")
 print("[[areas]]")

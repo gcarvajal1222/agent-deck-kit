@@ -58,6 +58,9 @@ missing, only on their yes), and optionally an `agent` for its work sessions.
 - **Browser** (`[browser]`): which sites sessions may open with `deck-open` (template defaults:
   `github.com`, `portal.azure.com`) and which browser app (default "Google Chrome").
 - **Diff editor** (`[review] diff_editor`): `vscode` or `git`.
+- **GitHub MCP** (`[github] mcp`, default true): gives the conductor GitHub's MCP server for
+  projects, issues and PRs, signed in with their `gh` login. Needs `brew install github-mcp-server`
+  (install only on their yes).
 - **Conductor name**: default `orchestrator` (its session is `conductor-<name>`).
 
 ## 5. Write, set up, test

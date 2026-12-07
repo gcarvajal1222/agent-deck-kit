@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# deck-github-mcp: start GitHub's MCP server (github-mcp-server, stdio) for an agent, signed in
+# with your existing `gh` login. The token is read from `gh auth token` each time the server
+# starts and is never written to a file. Toolsets come from [github] toolsets in the workspace
+# (default "default,projects,labels": repos, issues, PRs, users, plus GitHub Projects and labels).
+# deck-setup registers this as the conductor's "github" MCP server when [github] mcp = true.
+# Needs: brew install github-mcp-server, and gh signed in with the project scope
+# (gh auth refresh -s project,read:org).
+set -euo pipefail
+BIN="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+command -v github-mcp-server >/dev/null || { echo "github-mcp-server isn't installed: brew install github-mcp-server" >&2; exit 1; }
+token="$(gh auth token 2>/dev/null)" || { echo "gh isn't signed in: gh auth login" >&2; exit 1; }
+toolsets="$("$BIN/deck-config" '.github.toolsets // "default,projects,labels"' 2>/dev/null || echo "default,projects,labels")"
+export GITHUB_PERSONAL_ACCESS_TOKEN="$token" GITHUB_TOOLSETS="$toolsets"
+exec github-mcp-server stdio "$@"

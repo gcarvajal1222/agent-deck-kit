@@ -23,6 +23,7 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 | `bin/deck-diff` | Opens a session's changes in the VS Code diff editor (or `git diff`). |
 | `bin/deck-open` | Opens https pages in your browser, only for the sites you allow. |
 | `bin/deck-config` | Prints your workspace as JSON. |
+| `bin/deck-github-mcp` | Starts GitHub's MCP server (projects, issues, PRs) signed in with your `gh` login; `deck-setup` gives it to the conductor. |
 | `conductor/POLICY.md` | How the conductor works: a best-effort flow (research, plan, issue, board, prioritize, work, ship), reporting, improving itself through PRs, and a few rules. Same for every agent. |
 | `conductor/INSTRUCTIONS.md` | The conductor's startup instructions; Agent Deck installs it as the file your agent reads (CLAUDE.md, AGENTS.md). |
 | `templates/workspace.example.toml` | Template for your private `~/.config/agent-deck/workspace.toml`. |
@@ -33,14 +34,14 @@ conductor's memory at `[conductor] memory_file`. Nothing personal goes in this r
 
 ## Which agents
 
-| Agent | Conductor | Work sessions | Browser access (`deck-open`) |
-|-------|-----------|---------------|------------------------------|
-| Claude Code | yes | yes | `deck-permissions claude` |
-| Codex | yes | yes | `deck-permissions codex` (Codex rules are experimental) |
-| Pi | yes | yes | works as is (no sandbox) |
-| Hermes | yes | yes | works as is |
-| OpenCode, Gemini, others Agent Deck runs | no | yes | depends on the agent |
-| GitHub Copilot CLI | no | only as a plain command Agent Deck doesn't track | — |
+| Agent | Conductor | Work sessions | Browser access (`deck-open`) | GitHub MCP for the conductor |
+|-------|-----------|---------------|------------------------------|------------------------------|
+| Claude Code | yes | yes | `deck-permissions claude` | `deck-setup` adds it (conductor folder only) |
+| Codex | yes | yes | `deck-permissions codex` (Codex rules are experimental) | `deck-setup` adds it (all Codex sessions) |
+| Pi | yes | yes | works as is (no sandbox) | no MCP; uses `gh` |
+| Hermes | yes | yes | works as is | add `deck-github-mcp` by hand |
+| OpenCode, Gemini, others Agent Deck runs | no | yes | depends on the agent | — |
+| GitHub Copilot CLI | no | only as a plain command Agent Deck doesn't track | — | — |
 
 Switch the conductor with `[conductor] agent = "codex"` in your workspace, then `deck-setup` and
 `agent-deck session restart conductor-<name>`.
