@@ -7,6 +7,11 @@ Agent Deck conductor when it improves itself.
   with one plugin, `plugins/agent-deck-kit/`. Everything the kit ships is in that folder; see README.md.
 - It's **public and shared**: no secrets, tokens, board links, repo or team names, or anyone's
   memory. Real values live in the user's private `~/.config/agent-deck/workspace.toml`.
+- **Behavior here, values in user settings.** The repo is a template: it says how things work. Which
+  areas, repos, boards, agents or sites someone uses goes in their workspace file, never in code,
+  docs, templates or defaults. Write `<placeholders>` or clearly made-up examples (`<owner>/<repo>`),
+  and read real values with `deck-config`. A request to change "my" configuration is an edit to the
+  workspace file, not to this repo. The repo's own owner and install links are the exception.
 - Keep it **agent-neutral**: rules in `conductor/POLICY.md` must work for Claude, Codex, Pi and
   Hermes. Put agent-specific bits (permissions, sandbox) in `bin/deck-permissions`.
 - Commands are plain bash (+ jq, Python 3.11+ for TOML), macOS first. Run `bash -n` on scripts you change.

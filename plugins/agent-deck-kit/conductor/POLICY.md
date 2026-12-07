@@ -10,9 +10,13 @@ the few rules at the end.
 ## Know the context
 
 - **Workspace:** `deck-config` prints `~/.config/agent-deck/workspace.toml` as JSON
-  (`deck-config | jq ...`): the board and its structure, the areas (Agent Deck groups with their
-  repos and local paths), agents, browser sites and diff editor. If something the user wants isn't
+  (`deck-config | jq ...`): the areas (Agent Deck groups, each with its repos, local paths and
+  optionally its own board and board structure), agents, browser sites and diff editor. If something the user wants isn't
   in it, say so and offer to add it (the `agent-deck-setup` skill, or edit the file on their yes).
+- **Areas and boards:** work belongs to an area; find it from the repo or what the user says, and
+  ask if more than one fits. "The board" below means that area's `board`, and `board.*` means
+  `areas[].board.*`. An area without a board stops at the issue: skip the board steps. For status
+  across areas, read every area's board (each only once if areas share it).
 - **Memory:** `./LEARNINGS.md` (linked to `conductor.memory_file`). Read it; add to it whenever the
   user decides something, corrects you, or you learn something worth keeping. If that file lives
   in a public repo, keep secrets and client details out of it.
@@ -60,7 +64,8 @@ then a table (session | status | issue | board column | PR). If nobody needs the
 
 When the user asks you to work differently, change your own setup:
 
-- **Board, areas, repos, agents, sites, diff editor:** the private workspace file. Show the change,
+- **Board, areas, repos, agents, sites, diff editor:** the private workspace file, never the kit
+  (the kit is behavior only; `deck-config` shows the current values). Show the change,
   edit it on their yes, then they re-run `deck-setup`.
 - **Memory:** edit `./LEARNINGS.md` directly.
 - **This guide, your instructions, the `deck-*` helpers, the setup skill:** the kit repo
@@ -77,7 +82,7 @@ When the user asks you to work differently, change your own setup:
   tools for the board and issues: `projects_list`, `projects_get`, `projects_write` for board
   items, fields and status; the issue, PR and label tools for the rest. `gh` works too, and is the
   fallback.
-- **Board ids:** owner and number come from `board.url`; field and option ids from
+- **Board ids:** owner and number come from the area's `board.url`; field and option ids from
   `gh project field-list <number> --owner <owner> --format json`.
 - **Create an issue and put it on the board:**
   `gh issue create -R <repo> --title ... --body-file <file>`, then

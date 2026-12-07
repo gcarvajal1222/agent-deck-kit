@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# deck-board-import: read a GitHub Projects board and print a workspace.toml draft from it.
-#   deck-board-import https://github.com/users/<owner>/projects/<n>
-#   deck-board-import https://github.com/orgs/<org>/projects/<n> > draft.toml
+# deck-board-import: read a GitHub Projects board and print an [[areas]] block for it.
+#   deck-board-import https://github.com/users/<owner>/projects/<n> [area-name]
+#   deck-board-import https://github.com/orgs/<org>/projects/<n> [area-name]
 # Reads: status field and its columns, other single-select fields, views, labels and epics
 # (parent issues) in use, and the repos its items come from, with local clones under ~/repos.
-# Read only. The agent-deck-setup skill uses it; review the draft before saving it as
-# ~/.config/agent-deck/workspace.toml.
+# Read only. The agent-deck-setup skill uses it; review the block before adding it to
+# ~/.config/agent-deck/workspace.toml. The area name defaults to the board's title.
 set -euo pipefail
-url="${1:?Usage: deck-board-import <board url>}"
+url="${1:?Usage: deck-board-import <board url> [area-name]}"
 py=/opt/homebrew/bin/python3.13
 [[ -x $py ]] || py=$(command -v python3.13 || command -v python3)
-exec "$py" - "$url" <<'PY'
+exec "$py" - "$url" "${2:-}" <<'PY'
 import json, os, re, subprocess, sys
 
 url = sys.argv[1]
@@ -82,10 +82,17 @@ def local_clone(repo):
     return None
 
 q = json.dumps
-print(f"# Imported from {board['url']} ({board['title']}). Review before saving as")
-print("# ~/.config/agent-deck/workspace.toml. Template: agent-deck-kit templates/workspace.example.toml\n")
-print('[conductor]\nname = "orchestrator"\n')
-print("[board]")
+area = sys.argv[2] or re.sub(r"[^a-z0-9]+", "-", board["title"].lower()).strip("-") or "main"
+print(f"# Imported from {board['url']} ({board['title']}). Review, then add to")
+print("# ~/.config/agent-deck/workspace.toml. Template: agent-deck-kit templates/workspace.example.toml")
+print(f"# Repos found on the board: {len(repos)}.")
+print("[[areas]]")
+print(f'name = {q(area)}\ngroup = {q(area)}\ndescription = ""\nrepos = [')
+for repo in sorted(repos):
+    path = local_clone(repo)
+    print(f'  {{ repo = {q(repo)}, path = {q(path or "~/repos/" + repo.split("/")[1])} }},' + ("" if path else "  # not cloned yet"))
+print("]\n")
+print("[areas.board]")
 print(f"url = {q(board['url'])}")
 print(f"title = {q(board['title'])}")
 print(f"status_field = {q(status_field)}")
@@ -93,7 +100,7 @@ print(f"columns = {q(columns)}")
 print(f"new_issue_column = {q(columns[0] if columns else '')}")
 print(f"in_progress_column = {q(next((c for c in columns if 'progress' in c.lower()), ''))}")
 print(f"done_column = {q(next((c for c in columns if c.lower() in ('done','closed','complete','completed')), columns[-1] if columns else ''))}")
-print("\n[board.structure]")
+print("\n[areas.board.structure]")
 print("epics = [" + ", ".join(f'{{ title = {q(t)}, issue = {q(k)} }}' for k, t in epics.items()) + "]")
 print(f"labels = []          # labels every planned issue gets; in use on the board: {q(sorted(labels))}")
 print(f"issue_types = {q(sorted(types))}")
@@ -104,14 +111,5 @@ print("views = [" + ", ".join(f'{{ name = {q(v["name"])}, layout = {q(v["layout"
       + " }" for v in board["views"]["nodes"]) + "]")
 for name, opts in other_fields.items():
     print(f"# other field {q(name)}: {q(opts)}")
-print('notes = ""\n')
-print('[github]\nmcp = true\ntoolsets = "default,projects,labels"\n')
-print('[review]\ndiff_editor = "vscode"\n')
-print(f"# Repos found on the board: {len(repos)}. Split them into areas (teams) as you like.")
-print("[[areas]]")
-print('name = "main"\ngroup = "main"\ndescription = ""\nrepos = [')
-for repo in sorted(repos):
-    path = local_clone(repo)
-    print(f'  {{ repo = {q(repo)}, path = {q(path or "~/repos/" + repo.split("/")[1])} }},' + ("" if path else "  # not cloned yet"))
-print("]")
+print('notes = ""')
 PY
