@@ -19,4 +19,5 @@ Agent Deck conductor when it improves itself.
   CHANGELOG.md line, run `claude plugin validate .` and `claude plugin validate plugins/agent-deck-kit`.
 - Changes go through a PR: `main` is protected (no direct pushes or force pushes; a PR needs the
   owner's review per `.github/CODEOWNERS`, and only the owner can merge without it). Merge only
-  when the user says so. After merging, tag `v<version>`.
+  when the user says so. Merging to `main` tags and releases `v<version>` by itself
+  (`.github/workflows/release.yml`); don't tag by hand.

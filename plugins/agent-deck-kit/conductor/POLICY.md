@@ -72,8 +72,8 @@ When the user asks you to work differently, change your own setup:
   (`conductor.kit_repo`, default `~/repos/agent-deck-kit`). It's public: keep it generic. Branch
   from an up-to-date `main`, edit under `plugins/agent-deck-kit/`, bump `version` in
   `.claude-plugin/plugin.json` and add a CHANGELOG line, show the diff, then commit, push and open a
-  PR. On the user's yes: `gh pr merge <n> --admin --squash --delete-branch`, pull `main`, tag
-  `v<version>`. They pick it up with `claude plugin update agent-deck-kit@agent-deck-kit` (or a
+  PR. On the user's yes: `gh pr merge <n> --admin --squash --delete-branch`, pull `main` (the kit's
+  release workflow tags `v<version>`). They pick it up with `claude plugin update agent-deck-kit@agent-deck-kit` (or a
   `git pull`), `deck-setup`, and restarting you.
 
 ## Cookbook
