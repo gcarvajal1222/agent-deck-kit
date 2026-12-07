@@ -23,6 +23,8 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 | `bin/deck-diff` | Opens a session's changes in the VS Code diff editor (or `git diff`). |
 | `bin/deck-open` | Opens https pages in your browser, only for the sites you allow. |
 | `bin/deck-config` | Prints your workspace as JSON. |
+| `bin/deck-settings` | Where your two settings files are (`workspace.toml` and Agent Deck's `config.toml`); `open` opens them in your editor, `show` prints them. |
+| `commands/deck-settings.md` | The `/deck-settings` slash command in Claude Code: a summary of your settings, or `/deck-settings open` to edit them. |
 | `bin/deck-defaults` | Installs the kit's default Agent Deck settings (`~/.config/agent-deck/config.toml`) if you have none; never overwrites yours. `--diff` compares. |
 | `bin/deck-azure` | Which Azure CLI logins (`AZURE_CONFIG_DIR` folders) the conductor and each area's sessions get. |
 | `bin/deck-github-mcp` | Starts GitHub's MCP server (projects, issues, PRs) signed in with your `gh` login; `deck-setup` gives it to the conductor. |
@@ -94,6 +96,8 @@ Open `agent-deck`, select `conductor-<name>`, press Enter, and say:
 - "plan: …" to draft issues, "create it" to put them on the board
 - "start <repo> #<n>" (or "go on all of them") to start a session per issue
 - "who needs me?" for status
+- `/deck-settings` (Claude Code) or `deck-settings open` in a terminal to see or edit your
+  settings: the workspace and Agent Deck's own `config.toml`
 - `deck-diff "<session title>"` in a terminal to review a session's code, then "ship <session>"
   to have it push and open a PR
 - "add an area for …", "allow this site", "switch to codex", "change your rules to …" to change

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# deck-settings: find, show or open your two settings files.
+#   workspace  ~/.config/agent-deck/workspace.toml  (or $DECK_WORKSPACE): the kit's settings (areas, agents, ...)
+#   config     ~/.config/agent-deck/config.toml     (or $DECK_CONFIG): Agent Deck's own settings
+#
+#   deck-settings                        where they are, and whether they exist
+#   deck-settings open [workspace|config]   open them (both if none named) in your editor
+#   deck-settings show [workspace|config]   print them (both if none named)
+#   deck-settings path workspace|config     print one path, for scripts
+#
+# The editor is VS Code when review.diff_editor is "vscode" (or $DECK_EDITOR=vscode), else your
+# default text editor. Opening an app needs to run outside an agent's sandbox.
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+ws="${DECK_WORKSPACE:-$HOME/.config/agent-deck/workspace.toml}"
+cf="${DECK_CONFIG:-$HOME/.config/agent-deck/config.toml}"
+
+# Sets p to the file's path, or exits (no subshell, so the exit stops the script).
+path_of() {
+  case "$1" in
+    workspace|ws) p="$ws" ;;
+    config|agent-deck) p="$cf" ;;
+    *) echo "Unknown settings file: $1 (workspace or config)" >&2; exit 1 ;;
+  esac
+}
+# The chosen files go in fs (plain array: works in macOS bash 3.2 and inside a sandbox).
+pick() { fs=(); if [[ $# -gt 0 ]]; then for n; do path_of "$n"; fs+=("$p"); done; else fs=("$ws" "$cf"); fi; }
+state() { if [[ -L "$1" && ! -e "$1" ]]; then echo "broken link"; elif [[ -f "$1" ]]; then echo "ok"; else echo "missing"; fi; }
+
+cmd="${1:-list}"; [[ $# -gt 0 ]] && shift
+case "$cmd" in
+  list)
+    printf '%-10s %-8s %s\n' workspace "$(state "$ws")" "$ws"
+    printf '%-10s %-8s %s\n' config "$(state "$cf")" "$cf"
+    [[ -f "$ws" ]] || echo "No workspace yet: ask your agent to \"set up agent deck\"."
+    [[ -f "$cf" ]] || echo "No Agent Deck settings yet: run deck-defaults."
+    ;;
+  path)
+    [[ $# -eq 1 ]] || { echo "Usage: deck-settings path workspace|config" >&2; exit 1; }
+    path_of "$1"; echo "$p"
+    ;;
+  show)
+    pick "$@"
+    for f in "${fs[@]}"; do
+      if [[ ${#fs[@]} -gt 1 ]]; then echo "# ==> $f"; fi
+      if [[ -f "$f" ]]; then cat "$f"; else echo "# (missing)"; fi
+      if [[ ${#fs[@]} -gt 1 ]]; then echo; fi
+    done
+    ;;
+  open)
+    pick "$@"
+    for f in "${fs[@]}"; do [[ -f "$f" ]] || { echo "Missing: $f (see: deck-settings)" >&2; exit 1; }; done
+    editor="${DECK_EDITOR:-$( [[ -f "$ws" ]] && "$here/deck-config" '.review.diff_editor // ""' 2>/dev/null || true)}"
+    if [[ "$editor" == vscode ]] && command -v code >/dev/null; then
+      code -r "${fs[@]}" </dev/null
+    else
+      open -t "${fs[@]}"
+    fi
+    printf 'Opened %s\n' "${fs[@]}"
+    ;;
+  -h|--help|help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "Unknown command: $cmd (open, show, path, or nothing)" >&2; exit 1 ;;
+esac
