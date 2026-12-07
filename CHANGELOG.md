@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+- `deck-permissions --dry-run claude` works inside a sandboxed agent session. It used
+  `diff <(...)`, which a sandbox can't open, and hid the error, so it printed nothing. It now
+  lists the entries it would add, says "No change" when deck-open is already allowed, and fails
+  on a settings file that isn't valid JSON.
+
 ## 0.6.0
 
 - Default Agent Deck settings ship with the kit (`templates/agent-deck.config.toml`): dark theme,

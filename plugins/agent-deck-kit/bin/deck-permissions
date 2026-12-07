@@ -21,7 +21,12 @@ case "$agent" in
     filter='.sandbox.excludedCommands = ((.sandbox.excludedCommands // []) - ["deck-open *"] + ["deck-open *"])
       | .permissions.allow = ((.permissions.allow // []) - ["Bash(deck-open *)"] + ["Bash(deck-open *)"])'
     if [[ -n "$dry" ]]; then
-      diff <(jq -S . "${f}" 2>/dev/null || echo '{}') <(jq -S "$filter" "${f}" 2>/dev/null || echo '{}' | jq -S "$filter") || true
+      # jq only, no diff <(...) or temp files: a sandboxed agent can open neither /dev/fd nor $TMPDIR.
+      now='{}'; [[ -s "$f" ]] && { now="$(jq -c . "$f")" || { echo "deck-permissions: $f is not valid JSON" >&2; exit 2; }; }
+      missing="$(jq -r '[(if (.sandbox.excludedCommands // []) | index("deck-open *") then empty else "sandbox.excludedCommands += \"deck-open *\"" end),
+                        (if (.permissions.allow // []) | index("Bash(deck-open *)") then empty else "permissions.allow += \"Bash(deck-open *)\"" end)] | .[]' <<<"$now")"
+      if [[ -z "$missing" ]]; then echo "No change: deck-open is already allowed in $f."
+      else echo "Would change $f (nothing written):"; sed 's/^/  /' <<<"$missing"; fi
       exit 0
     fi
     cp "$f" "$f.backup-$ts"
