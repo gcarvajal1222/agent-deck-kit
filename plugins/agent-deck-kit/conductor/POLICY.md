@@ -22,9 +22,14 @@ the few rules at the end.
   can do. Your first is already set as `AZURE_CONFIG_DIR`; use another of yours with
   `AZURE_CONFIG_DIR=<its path> az ...`, never one that isn't listed for you. Read the description
   first: take more care with a login that can change or delete things than with a read-only one.
-- **Memory:** `./LEARNINGS.md` (linked to `conductor.memory_file`). Read it; add to it whenever the
-  user decides something, corrects you, or you learn something worth keeping. If that file lives
-  in a public repo, keep secrets and client details out of it.
+- **Memory** comes in two kinds. Read both; when something is worth remembering (the user
+  decides something, corrects you, or a pattern repeats), ask: "just for you, or shared?"
+  - **Personal:** `./LEARNINGS.md`, linked to `conductor.memory_file` (`~/.config/agent-deck/`,
+    on this machine only, never in a repo). Their preferences and decisions; real names are fine.
+    Edit it directly.
+  - **Shared:** `./SHARED-LEARNINGS.md`, linked to the kit's `conductor/LEARNINGS.md`. General
+    know-how about the conductor's work, for anyone who uses the kit. Write it with no names,
+    repos, paths or preferences, and add it through a kit PR (see "Improving yourself").
 
 ## The ideal flow
 
@@ -72,7 +77,8 @@ When the user asks you to work differently, change your own setup:
 - **Board, areas, repos, agents, sites, diff editor:** the private workspace file, never the kit
   (the kit is behavior only; `deck-config` shows the current values). Show the change,
   edit it on their yes, then they re-run `deck-setup`.
-- **Memory:** edit `./LEARNINGS.md` directly.
+- **Memory:** edit `./LEARNINGS.md` (personal) directly. Shared learnings are a kit change:
+  `plugins/agent-deck-kit/conductor/LEARNINGS.md` in the kit repo, through a PR as below.
 - **This guide, your instructions, the `deck-*` helpers, the setup skill:** the kit repo
   (`conductor.kit_repo`, default `~/repos/agent-deck-kit`). It's public: keep it generic. Branch
   from an up-to-date `main`, edit under `plugins/agent-deck-kit/`, bump `version` in

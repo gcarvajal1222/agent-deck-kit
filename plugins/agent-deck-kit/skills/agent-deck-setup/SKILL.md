@@ -70,8 +70,9 @@ subgroups), one line on the work, its repos as `owner/name` with the local clone
   conductor; GitHub Copilot CLI isn't an Agent Deck agent. Check it's installed
   (`agent-deck harness list`); give the install command if not, and install only on their yes.
 - **Work-session agent** (`[sessions] agent`, per-area override): any agent Agent Deck runs.
-- **Memory** (`[conductor] memory_file`): default `~/.config/agent-deck/LEARNINGS.md`. To share it
-  across machines, point it at a file in a synced or private git repo.
+- **Memory** (`[conductor] memory_file`): the user's personal memory, default
+  `~/.config/agent-deck/LEARNINGS.md`. Keep it on their machine, never in a repo. Shared,
+  general learnings ship with the kit (`conductor/LEARNINGS.md`) and change through kit PRs.
 - **Browser** (`[browser]`): which sites sessions may open with `deck-open` (template defaults:
   `github.com`, `portal.azure.com`) and which browser app (default "Google Chrome").
 - **Azure CLI logins** (`[azure.configs.<name>]`, optional): for each config folder they use

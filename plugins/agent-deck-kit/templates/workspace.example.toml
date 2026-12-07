@@ -7,7 +7,7 @@
 [conductor]
 name = "orchestrator"              # the session is called conductor-<name>
 agent = "claude"                   # what runs the conductor: claude, codex, pi or hermes
-memory_file = "~/.config/agent-deck/LEARNINGS.md"   # its memory; put it in a synced repo to share it
+memory_file = "~/.config/agent-deck/LEARNINGS.md"   # your personal memory; keep it out of any repo
 kit_repo = "~/repos/agent-deck-kit"  # a git checkout of the kit, where the conductor proposes changes to itself
 azure = []                         # Azure CLI logins it gets, by name from [azure.configs]; first = default
 

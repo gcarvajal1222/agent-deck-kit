@@ -1,9 +1,9 @@
-# Conductor memory
+# Conductor memory (personal)
 
-The user's orchestration preferences and decisions. It lives at `[conductor] memory_file` in the
-workspace (default `~/.config/agent-deck/LEARNINGS.md`); point that at a file in a synced or git
-repo to share it across machines. The conductor reads this at startup and adds to it. If that repo
-is public: no secrets, tokens, client-confidential details or personal data.
+Your own preferences and decisions. It lives at `[conductor] memory_file` (default
+`~/.config/agent-deck/LEARNINGS.md`), on this machine only: keep it out of any repo. The conductor
+reads it at startup and adds to it. General know-how meant for everyone goes in the kit's shared
+learnings instead (`conductor/LEARNINGS.md`, changed through a PR).
 
 ## Standing preferences
 

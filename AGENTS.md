@@ -12,6 +12,9 @@ Agent Deck conductor when it improves itself.
   docs, templates or defaults. Write `<placeholders>` or clearly made-up examples (`<owner>/<repo>`),
   and read real values with `deck-config`. A request to change "my" configuration is an edit to the
   workspace file, not to this repo. The repo's own owner and install links are the exception.
+- **Shared learnings** (`plugins/agent-deck-kit/conductor/LEARNINGS.md`) are general know-how
+  about the conductor's work. A user's own preferences and decisions belong in their personal
+  memory (`~/.config/agent-deck/LEARNINGS.md`), never here.
 - Keep it **agent-neutral**: rules in `conductor/POLICY.md` must work for Claude, Codex, Pi and
   Hermes. Put agent-specific bits (permissions, sandbox) in `bin/deck-permissions`.
 - **Test behavior.** `tests/run.sh` checks what the kit promises, above all who gets which access
