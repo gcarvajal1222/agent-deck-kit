@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- A PR check fails if the plugin changes without a higher version and a CHANGELOG section.
+- The workflows use `actions/checkout@v5`.
+
 ## 0.3.1
 
 - A GitHub workflow tags and releases each new version when it reaches `main`.
