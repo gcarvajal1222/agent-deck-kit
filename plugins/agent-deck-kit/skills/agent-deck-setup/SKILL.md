@@ -1,6 +1,6 @@
 ---
 name: agent-deck-setup
-description: Set up or change the Agent Deck conductor by chat - import the GitHub Projects board from its link, the areas/teams (Agent Deck groups) and their repos, which agent runs the conductor and work sessions (Claude, Codex, Pi, Hermes, OpenCode...), browser sites, the diff editor, and the conductor itself. Use when the user asks to set up, configure or change Agent Deck, the conductor or orchestrator, their board, teams/areas or repos for agent work, which agent to use, or the diff editor.
+description: Set up or change the Agent Deck conductor by chat - the areas of work (Agent Deck groups), their repos and their GitHub Projects boards, which agent runs the conductor and work sessions (Claude, Codex, Pi, Hermes, OpenCode...), browser sites, the diff editor, and the conductor itself. Use when the user asks what their Agent Deck configuration or settings are, or to set up, configure or change Agent Deck, the conductor or orchestrator, their board, teams/areas or repos for agent work, which agent to use, or the diff editor.
 ---
 
 # Agent Deck setup by chat (agent-deck-kit)
@@ -17,6 +17,20 @@ from the kit's `bin/` folder (this skill's `../../bin/`, or `~/repos/agent-deck-
 Ask one thing at a time, in plain words, and offer what you found as the default. Never put the
 user's values into the kit repo: it's public.
 
+## Show or change their configuration
+
+Their configuration is the workspace file; the kit is only behavior. Neither request needs the
+full walkthrough below.
+
+- **"What's my configuration?"** Run `deck-config` and summarize in plain words: conductor and
+  work-session agents, each area with its repos and board, browser sites and diff editor.
+- **"Change ..."** (add or remove an area, repo, board or site; switch agent): edit only the
+  workspace file. Show the change and wait for their OK, back it up to
+  `workspace.toml.backup-<date>`, write it, check it with `deck-config . >/dev/null`, and run
+  `deck-setup` if areas, agents or the GitHub MCP setting changed.
+- If what they want needs new behavior (a new setting or a different flow), say so: that is a
+  change to the kit, made through a PR, with no values of theirs in it.
+
 ## 1. Check the basics
 
 Run and report only what's missing:
@@ -27,24 +41,27 @@ Run and report only what's missing:
 - If `~/.config/agent-deck/workspace.toml` exists, show a short summary (`deck-config`) and ask
   what to change. Then only walk through the parts they want to change.
 
-## 2. Board (import it from its link)
+## 2. Areas (the main unit of work)
 
-- Ask for the GitHub Projects board URL. Offer the ones they have:
+An area is a product, team or kind of work. Ask which areas they have; one is fine, and more can
+be added any time. For each: name, Agent Deck group (default the name; `parent/child` for
+subgroups), one line on the work, its repos as `owner/name` with the local clone (offer
+`gh repo clone owner/name ~/repos/<name>` if missing, only on their yes), and optionally an
+`agent` for its work sessions.
+
+## 3. Each area's board (optional)
+
+- Ask for the area's GitHub Projects board URL; "none" is a fine answer. Offer the ones they have:
   `gh project list --owner <login> --format json` (and for each org they name).
-- Import it: `deck-board-import <url>`. It reads the status field and columns, other fields,
-  views, labels and epics in use, and the repos its items come from (with local clones under
-  `~/repos`), and prints a draft workspace. If it can't read the board, give the user
-  `gh auth refresh -s read:project,read:org`.
+- Import it: `deck-board-import <url> <area-name>`. It reads the status field and columns, other
+  fields, views, labels and epics in use, and the repos its items come from (with local clones
+  under `~/repos`), and prints that area's block. Merge it with the repos they gave you. If it
+  can't read the board, give the user `gh auth refresh -s read:project,read:org`.
 - Summarize what you found in plain words (columns, epics, labels, views, repos) and confirm the
   three columns: new issues, in progress, done. Ask, optionally, for labels every planned issue
   should get and anything else worth noting. "Later" is a fine answer.
-
-## 3. Areas (teams or kinds of work)
-
-The import puts every repo from the board in one area called `main`. Ask how to split them.
-For each area: name, Agent Deck group (`parent/child` for subgroups), one line on the work, its
-repos as `owner/name` with the local clone (offer `gh repo clone owner/name ~/repos/<name>` if
-missing, only on their yes), and optionally an `agent` for its work sessions.
+- If the workspace still has a top-level `[board]` (older kit), move it to `[areas.board]` under
+  the area they choose.
 
 ## 4. Agents, browser, review
 
@@ -65,7 +82,7 @@ missing, only on their yes), and optionally an `agent` for its work sessions.
 
 ## 5. Write, set up, test
 
-1. Start from the import draft. Show the whole TOML you're about to write and wait for their OK.
+1. Start from the template, with the imported area blocks. Show the whole TOML you're about to write and wait for their OK.
    If a file exists, back it up to `workspace.toml.backup-<date>` first.
 2. Write `~/.config/agent-deck/workspace.toml` and check it: `deck-config . >/dev/null`.
 3. Run `deck-setup` where the user can see it (a visible terminal tab). It links the `deck-*`

@@ -33,6 +33,9 @@ if cfg . | grep -q '<[a-z|-]*>'; then
   echo "The workspace still has <placeholders>. Fill them in first:" >&2
   cfg . | grep -n '<[a-z|-]*>' >&2; exit 1
 fi
+if [[ "$(cfg 'has("board")')" == "true" ]]; then
+  echo "Warning: [board] is no longer read. Move it under its area as [areas.board] (see the template)." >&2
+fi
 
 NAME="$(cfg '.conductor.name // "orchestrator"')"
 AGENT="$(cfg '.conductor.agent // "claude"')"
@@ -67,7 +70,7 @@ while IFS= read -r group; do
     fi
     parent="$path"
   done
-done < <(cfg '.areas[]?.group')
+done < <(cfg '.areas[]? | .group // .name')
 
 # --- 3. The conductor ---------------------------------------------------------------
 say "Setting up conductor '$NAME' on $AGENT"

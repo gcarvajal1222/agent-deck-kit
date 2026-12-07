@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Areas are the main unit of work, and each can have its own GitHub project (`[areas.board]`).
+  `deck-board-import <url> [area-name]` prints an area block. **Breaking:** the top-level `[board]`
+  is no longer read; move it under an area.
+- Ask "what's my configuration?" or ask to change it: the setup skill reads and edits only your
+  workspace file. AGENTS.md: the repo holds behavior, never anyone's values.
+
 ## 0.2.0
 
 - Simpler conductor guide (`conductor/POLICY.md`): a best-effort flow (research and plan, maybe

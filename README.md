@@ -4,7 +4,7 @@ Plan work as GitHub issues and get one [Agent Deck](https://github.com/asheshgop
 session per issue, run by a **conductor** that can be Claude, Codex, Pi or Hermes.
 
 You talk to the conductor. Its ideal flow is: research and plan with you, turn the plan into
-issues on your GitHub Projects board (one per repo), prioritize them, start a work session per
+issues on that area's GitHub Projects board (one per repo), prioritize them, start a work session per
 issue in that team's group on its own branch, and ship it once you've reviewed the code in the
 VS Code diff editor. Not everything goes all the way: research can end in an answer or an update
 to memory. It keeps the board and sessions in sync, tells you which sessions need you, and asks
@@ -16,10 +16,10 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 
 | Path | What it does |
 |------|--------------|
-| `skills/agent-deck-setup/SKILL.md` | Sets everything up by chat: imports your board from its link, asks for teams/areas, repos, agents, browser sites and diff editor, writes your private workspace file and runs `deck-setup`. |
+| `skills/agent-deck-setup/SKILL.md` | Sets everything up by chat: asks for your areas of work, their repos and boards, agents, browser sites and diff editor, writes your private workspace file and runs `deck-setup`. |
 | `bin/deck-setup` | Sets up from your workspace file: links the `deck-*` commands, creates Agent Deck groups, sets up the conductor on your chosen agent, links its memory. Safe to re-run. |
 | `bin/deck-permissions` | Lets an agent (`claude`, `codex`) run `deck-open` outside its sandbox. You run it; it touches that agent's security settings. |
-| `bin/deck-board-import` | Reads a GitHub Projects board and prints a workspace draft (columns, fields, views, labels, epics, repos and local clones). |
+| `bin/deck-board-import` | Reads a GitHub Projects board and prints an area block for it (columns, fields, views, labels, epics, repos and local clones). |
 | `bin/deck-diff` | Opens a session's changes in the VS Code diff editor (or `git diff`). |
 | `bin/deck-open` | Opens https pages in your browser, only for the sites you allow. |
 | `bin/deck-config` | Prints your workspace as JSON. |
@@ -31,6 +31,11 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 
 Your own values (board, repos, teams) live only in `~/.config/agent-deck/workspace.toml`, and the
 conductor's memory at `[conductor] memory_file`. Nothing personal goes in this repo.
+
+## Areas
+
+Work is split into **areas**, such as a product or a team. Each has its repos and, optionally, its
+own GitHub Projects board. Add as many as you like; the conductor reports across all of them.
 
 ## Which agents
 
