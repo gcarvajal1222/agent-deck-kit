@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- A GitHub workflow tags and releases each new version when it reaches `main`.
+
 ## 0.3.0
 
 - Areas are the main unit of work, and each can have its own GitHub project (`[areas.board]`).

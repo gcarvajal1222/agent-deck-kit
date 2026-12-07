@@ -93,8 +93,8 @@ Open `agent-deck`, select `conductor-<name>`, press Enter, and say:
 
 ## Versions
 
-`plugins/agent-deck-kit/.claude-plugin/plugin.json` holds the version. Each release is a git tag
-`v<version>` with a line in [CHANGELOG.md](CHANGELOG.md).
+`plugins/agent-deck-kit/.claude-plugin/plugin.json` holds the version. When a new version reaches `main`, a GitHub workflow tags it
+`v<version>` and publishes a release with its [CHANGELOG.md](CHANGELOG.md) section.
 
 ## License
 
