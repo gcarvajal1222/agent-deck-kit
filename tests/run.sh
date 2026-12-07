@@ -90,6 +90,19 @@ is  "the template's memory stays out of repos" \
     "$(DECK_WORKSPACE="$tpl" "$BIN/deck-config" .conductor.memory_file)" "~/.config/agent-deck/LEARNINGS.md"
 grep -q 'SHARED-LEARNINGS.md' "$BIN/deck-setup" && ok "deck-setup links the shared learnings" || bad "deck-setup links the shared learnings"
 
+echo "# deck-defaults"
+cfgdst="$HOME/.config/agent-deck/config.toml"
+DECK_WORKSPACE="$ROOT/plugins/agent-deck-kit/templates/agent-deck.config.toml" "$BIN/deck-config" . >/dev/null 2>&1 \
+  && ok "the default settings are valid TOML" || bad "the default settings are valid TOML"
+rm -f "$cfgdst"; "$BIN/deck-defaults" >/dev/null
+cmp -s "$cfgdst" "$ROOT/plugins/agent-deck-kit/templates/agent-deck.config.toml" && ok "installs the defaults when there are none" || bad "installs the defaults when there are none"
+echo 'theme = "mine"' > "$cfgdst"; "$BIN/deck-defaults" >/dev/null
+is  "never overwrites your settings" "$(cat "$cfgdst")" 'theme = "mine"'
+has "--diff shows how yours differ" "$("$BIN/deck-defaults" --diff)" 'theme = "mine"'
+rm -f "$cfgdst"; ln -s "$T/gone/config.toml" "$cfgdst"; "$BIN/deck-defaults" >/dev/null
+[[ -f "$cfgdst" && ! -L "$cfgdst" ]] && ok "replaces a link that points nowhere" || bad "replaces a link that points nowhere"
+grep -q 'deck-defaults' "$BIN/deck-setup" && ok "deck-setup installs the defaults" || bad "deck-setup installs the defaults"
+
 echo "# check-version.sh"
 g="$T/repo"; mkdir -p "$g/plugins/agent-deck-kit/.claude-plugin"; cd "$g" && git init -q && git config user.email t@t && git config user.name t
 echo '{"version":"1.0.0"}' > plugins/agent-deck-kit/.claude-plugin/plugin.json; printf '## 1.0.0\n' > CHANGELOG.md; echo a > README.md

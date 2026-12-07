@@ -92,7 +92,8 @@ subgroups), one line on the work, its repos as `owner/name` with the local clone
    If a file exists, back it up to `workspace.toml.backup-<date>` first.
 2. Write `~/.config/agent-deck/workspace.toml` and check it: `deck-config . >/dev/null`.
 3. Run `deck-setup` where the user can see it (a visible terminal tab). It links the `deck-*`
-   commands, creates the groups, sets up the conductor on the chosen agent with the kit's
+   commands, installs the kit's default Agent Deck settings if they have none (`deck-defaults`;
+   their own `config.toml` is never overwritten), creates the groups, sets up the conductor on the chosen agent with the kit's
    POLICY.md and instructions, and links its memory. It also installs Agent Deck's own launch
    agent (`com.agentdeck.transition-notifier`).
 4. For browser access, ask the user to run `deck-permissions <agent>` themselves, for the

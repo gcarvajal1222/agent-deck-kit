@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# deck-defaults: install the kit's default Agent Deck settings (templates/agent-deck.config.toml)
+# as ~/.config/agent-deck/config.toml, only if you don't have settings there yet. It never
+# overwrites a file you have. A link that points nowhere (say, to a repo copy that was removed)
+# is replaced. `deck-setup` runs it.
+#   deck-defaults          install if missing
+#   deck-defaults --diff   show how your settings differ from the kit's defaults
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+src="$here/../templates/agent-deck.config.toml"
+dst="$HOME/.config/agent-deck/config.toml"
+
+if [[ "${1:-}" == "--diff" ]]; then
+  [[ -e "$dst" ]] || { echo "No settings at $dst yet; deck-defaults installs them."; exit 0; }
+  diff -u "$src" "$dst" && echo "Your settings match the kit's defaults."; exit 0
+fi
+if [[ -L "$dst" && ! -e "$dst" ]]; then
+  echo "Replacing $dst, a link to $(readlink "$dst") that no longer exists."
+  rm "$dst"
+fi
+if [[ -e "$dst" ]]; then
+  echo "Keeping your Agent Deck settings at $dst (deck-defaults --diff compares them with the kit's)."
+else
+  mkdir -p "$(dirname "$dst")"; cp "$src" "$dst"
+  echo "Installed the kit's default Agent Deck settings at $dst."
+fi

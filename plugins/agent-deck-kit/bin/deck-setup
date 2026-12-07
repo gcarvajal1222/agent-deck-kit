@@ -7,6 +7,7 @@
 # -----------------------------------------------------------------------------
 # What it does (safe to re-run, e.g. after updating the kit or switching agents):
 #   1. Links the deck-* commands into /opt/homebrew/bin (or ~/.local/bin) for every agent.
+#   1b. Installs the kit's default Agent Deck settings (config.toml) if you have none (deck-defaults).
 #   2. Creates an Agent Deck group for every [[areas]] entry (subgroups for "a/b").
 #   3. Sets up the conductor named in [conductor], running on [conductor] agent
 #      (claude, codex, pi or hermes), with this kit's POLICY.md and INSTRUCTIONS.md,
@@ -56,6 +57,9 @@ for tool in "$BIN_SRC"/deck-*; do
     say "Linking $t into $DEST"; ln -sf "$tool" "$DEST/$t"
   fi
 done
+
+# --- 1b. Agent Deck's own settings ------------------------------------------------------
+"$BIN_SRC/deck-defaults"
 
 # --- 2. One group per area --------------------------------------------------------
 existing="$(agent-deck group list --json 2>/dev/null | jq -r '.. | objects | .path? // empty' || true)"

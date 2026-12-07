@@ -1,0 +1,37 @@
+# Agent Deck's own settings (~/.config/agent-deck/config.toml), installed by `deck-setup` from
+# agent-deck-kit when you don't have this file yet. It's yours to change after that: the kit never
+# overwrites it, and Agent Deck writes to it too (for example when you resize the preview pane).
+# Restart Agent Deck sessions to pick up changes.
+# All options: https://github.com/asheshgoplani/agent-deck/blob/main/skills/agent-deck/references/config-reference.md
+# Keep secrets (tokens, webhook secrets, bot keys) out of it.
+
+default_tool = "claude"
+theme = "dark"
+
+[claude]
+  dangerous_mode = false
+
+[global_search]
+  enabled = true
+  tier = "auto"
+  recent_days = 90
+
+[logs]
+  max_size_mb = 10
+  max_lines = 10000
+
+# Let Cmd+C copy inside sessions. With tmux mouse mode on (Agent Deck's default), tmux
+# takes over click-and-drag and Cmd+C can't copy. With it off, the terminal keeps the mouse.
+# Trade-off: the scroll wheel scrolls Terminal's own history. To scroll a session's history,
+# press Ctrl+B then [ , use the arrows or PageUp, and press q to leave.
+[tmux]
+  mouse = false
+
+# Size of the preview pane in the session list (percent). Agent Deck writes this when you resize it.
+[ui]
+  preview_pct = 65
+
+# Trust new session folders (such as each issue's worktree) without Claude asking first. Without
+# it, every new worktree session stops at a trust prompt. Set it to false to be asked each time.
+[security]
+auto_trust_folders = true

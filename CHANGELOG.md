@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Default Agent Deck settings ship with the kit (`templates/agent-deck.config.toml`): dark theme,
+  tmux mouse off so Cmd+C copies, global search, log limits, trusted worktree folders. New
+  `deck-defaults` installs them when `~/.config/agent-deck/config.toml` is missing (or a broken
+  link), never over your own; `deck-setup` runs it.
+
 ## 0.5.0
 
 - Two kinds of memory. Personal: your preferences and decisions, in `~/.config/agent-deck/` on
