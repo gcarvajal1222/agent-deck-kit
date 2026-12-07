@@ -1,0 +1,15 @@
+# AGENTS.md
+
+Guidance for AI agents (Claude Code, Codex, Pi, and others) working in this repo, including the
+Agent Deck conductor when it improves itself.
+
+- This repo is the **agent-deck-kit**: a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`)
+  with one plugin, `plugins/agent-deck-kit/`. Everything the kit ships is in that folder; see README.md.
+- It's **public and shared**: no secrets, tokens, board links, repo or team names, or anyone's
+  memory. Real values live in the user's private `~/.config/agent-deck/workspace.toml`.
+- Keep it **agent-neutral**: rules in `conductor/POLICY.md` must work for Claude, Codex, Pi and
+  Hermes. Put agent-specific bits (permissions, sandbox) in `bin/deck-permissions`.
+- Commands are plain bash (+ jq, Python 3.11+ for TOML), macOS first. Run `bash -n` on scripts you change.
+- Every change: bump `version` in `plugins/agent-deck-kit/.claude-plugin/plugin.json`, add a
+  CHANGELOG.md line, run `claude plugin validate .` and `claude plugin validate plugins/agent-deck-kit`.
+- Changes go through a PR; merge only when the user says so. After merging, tag `v<version>`.

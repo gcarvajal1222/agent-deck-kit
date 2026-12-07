@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# =============================================================================
+# deck-setup: set up the Agent Deck conductor from your workspace file
+# (~/.config/agent-deck/workspace.toml; template: templates/workspace.example.toml).
+# Easiest: ask your agent to "set up agent deck" (the agent-deck-setup skill writes the
+# workspace and runs this).
+# -----------------------------------------------------------------------------
+# What it does (safe to re-run, e.g. after updating the kit or switching agents):
+#   1. Links the deck-* commands into /opt/homebrew/bin (or ~/.local/bin) for every agent.
+#   2. Creates an Agent Deck group for every [[areas]] entry (subgroups for "a/b").
+#   3. Sets up the conductor named in [conductor], running on [conductor] agent
+#      (claude, codex, pi or hermes), with this kit's POLICY.md and INSTRUCTIONS.md,
+#      without the heartbeat or standing-orders timers.
+#   4. Links the conductor's LEARNINGS.md (its memory) to [conductor] memory_file.
+#
+# It does not change any agent's permission or sandbox settings: run `deck-permissions`
+# yourself for that (browser access via deck-open).
+# Note: `agent-deck conductor setup` also installs Agent Deck's own launch agent
+# (com.agentdeck.transition-notifier) that tells a conductor when its sessions change.
+# =============================================================================
+set -euo pipefail
+
+BIN_SRC="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+KIT="$(cd "$BIN_SRC/.." && pwd)"
+say() { printf "\n\033[1;34m==> %s\033[0m\n" "$*"; }
+cfg() { "$BIN_SRC/deck-config" "$1"; }
+
+command -v agent-deck >/dev/null || { echo "agent-deck isn't installed: brew install asheshgoplani/tap/agent-deck" >&2; exit 1; }
+cfg . >/dev/null   # stops here if there's no workspace file
+if cfg . | grep -q '<[a-z|-]*>'; then
+  echo "The workspace still has <placeholders>. Fill them in first:" >&2
+  cfg . | grep -n '<[a-z|-]*>' >&2; exit 1
+fi
+
+NAME="$(cfg '.conductor.name // "orchestrator"')"
+AGENT="$(cfg '.conductor.agent // "claude"')"
+case "$AGENT" in claude|codex|pi|hermes) ;; *)
+  echo "conductor.agent = \"$AGENT\": Agent Deck's conductor runs on claude, codex, pi or hermes." >&2; exit 1;;
+esac
+command -v "$AGENT" >/dev/null || echo "Warning: '$AGENT' isn't installed yet (agent-deck harness list shows how)." >&2
+MEMORY="$(cfg '.conductor.memory_file // "~/.config/agent-deck/LEARNINGS.md"')"; MEMORY="${MEMORY/#\~/$HOME}"
+
+# --- 1. Commands on PATH --------------------------------------------------------
+if [[ -d /opt/homebrew/bin && -w /opt/homebrew/bin ]]; then DEST=/opt/homebrew/bin; else DEST="$HOME/.local/bin"; mkdir -p "$DEST"; fi
+for tool in "$BIN_SRC"/deck-*; do
+  t="$(basename "$tool")"
+  if [[ "$(readlink "$DEST/$t" 2>/dev/null)" != "$tool" ]]; then
+    say "Linking $t into $DEST"; ln -sf "$tool" "$DEST/$t"
+  fi
+done
+
+# --- 2. One group per area --------------------------------------------------------
+existing="$(agent-deck group list --json 2>/dev/null | jq -r '.. | objects | .path? // empty' || true)"
+while IFS= read -r group; do
+  [[ -z "$group" ]] && continue
+  parent=""
+  IFS='/' read -r -a parts <<<"$group"
+  for part in "${parts[@]}"; do
+    path="${parent:+$parent/}$part"
+    if ! grep -qxF "$path" <<<"$existing"; then
+      say "Creating group $path"
+      if [[ -n "$parent" ]]; then agent-deck group create "$part" --parent "$parent" --max-concurrent 0
+      else agent-deck group create "$part" --max-concurrent 0; fi
+      existing+=$'\n'"$path"
+    fi
+    parent="$path"
+  done
+done < <(cfg '.areas[]?.group')
+
+# --- 3. The conductor ---------------------------------------------------------------
+say "Setting up conductor '$NAME' on $AGENT"
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/agent-deck/conductor/$NAME"
+# Agent Deck writes through LEARNINGS.md; a link left pointing at a moved file would stop it.
+for f in "$DIR"/*.md; do [[ -L "$f" && ! -e "$f" ]] && rm "$f"; done
+# The setup asks whether to add Telegram/Slack/Discord channels: answer No.
+printf 'n\n' | agent-deck conductor setup "$NAME" --agent "$AGENT" \
+  --description "Plans work as GitHub issues, starts a session per issue, reports who needs you" \
+  --instructions-md "$KIT/conductor/INSTRUCTIONS.md" --policy-md "$KIT/conductor/POLICY.md" \
+  --no-heartbeat --no-orders
+
+# --- 4. Its memory ------------------------------------------------------------------
+if [[ ! -e "$MEMORY" ]]; then
+  say "Creating the conductor's memory at $MEMORY"
+  mkdir -p "$(dirname "$MEMORY")"; cp "$KIT/templates/LEARNINGS.md" "$MEMORY"
+fi
+
+if [[ "$(readlink "$DIR/LEARNINGS.md" 2>/dev/null)" != "$MEMORY" ]]; then
+  if [[ -e "$DIR/LEARNINGS.md" && ! -L "$DIR/LEARNINGS.md" ]]; then
+    mv "$DIR/LEARNINGS.md" "$DIR/LEARNINGS.md.backup-$(date +%Y%m%d-%H%M%S)"
+  fi
+  ln -sf "$MEMORY" "$DIR/LEARNINGS.md"
+fi
+
+say "Done. Start it with:  agent-deck session start conductor-$NAME"
+echo "Then open it in agent-deck (select conductor-$NAME, press Enter)."
+if [[ -n "$(cfg '.browser.allowed_domains // [] | .[]')" ]]; then
+  echo "For browser access (deck-open), run this yourself once per agent:  deck-permissions $AGENT"
+fi
