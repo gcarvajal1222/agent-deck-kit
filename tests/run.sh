@@ -120,6 +120,18 @@ printf '## 1.1.0\n' >> CHANGELOG.md && git commit -qam ok
 "$cv" base >/dev/null && ok "a bump with a CHANGELOG section passes" || bad "a bump with a CHANGELOG section passes"
 cd "$ROOT"
 
+# --- deck-permissions --dry-run (must work inside a sandbox: no /dev/fd, no temp files) ---
+P="$BIN/deck-permissions"; ph="$T/perm"; mkdir -p "$ph/.claude"
+out="$(HOME="$ph" "$P" --dry-run claude 2>&1)"
+has   "dry run lists what it would add"              "$out" 'permissions.allow += "Bash(deck-open *)"'
+is    "dry run writes nothing"                       "$(ls -A "$ph/.claude")" ""
+echo '{"sandbox":{"excludedCommands":["deck-open *"]},"permissions":{"allow":["Bash(deck-open *)"]}}' > "$ph/.claude/settings.json"
+has   "dry run says when nothing would change"       "$(HOME="$ph" "$P" --dry-run claude 2>&1)" "No change"
+hasnt "dry run uses no process substitution"         "$(grep -v '^ *#' "$P")" "<("
+echo '{bad' > "$ph/.claude/settings.json"
+fails "dry run fails on a broken settings file"      env HOME="$ph" "$P" --dry-run claude
+has   "codex dry run shows the rule"                 "$(HOME="$ph" "$P" --dry-run codex 2>&1)" "prefix_rule"
+
 if [[ "${1:-}" == "--live" ]]; then
   echo "# live: Agent Deck sessions get only their wrapper's login"
   HOME="$(eval echo ~"$(id -un)")"; export HOME; unset DECK_WORKSPACE
