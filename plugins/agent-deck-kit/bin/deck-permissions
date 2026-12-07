@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# deck-permissions: let an agent run `deck-open` without a prompt and outside its sandbox, so the
+# conductor and work sessions can open the sites in [browser] allowed_domains. Only deck-open is
+# allowed; deck-open itself refuses every other site. Run it yourself (it changes an agent's
+# security settings), once per agent you use:
+#
+#   deck-permissions claude    ~/.claude/settings.json: sandbox.excludedCommands + permissions.allow
+#   deck-permissions codex     ~/.codex/rules/agent-deck-kit.rules: prefix_rule allow (rules are experimental in Codex)
+#   deck-permissions pi        nothing to do: pi has no sandbox or approval prompts
+#   deck-permissions hermes    nothing to do: Hermes only asks for commands on its dangerous list
+#   deck-permissions --dry-run <agent>   show the change only
+set -euo pipefail
+dry=""; [[ "${1:-}" == "--dry-run" ]] && { dry=1; shift; }
+agent="${1:?Usage: deck-permissions [--dry-run] claude|codex|pi|hermes}"
+ts=$(date +%Y%m%d-%H%M%S)
+
+case "$agent" in
+  claude)
+    f="$HOME/.claude/settings.json"
+    [[ -s "$f" ]] || { [[ -n "$dry" ]] || echo '{}' > "$f"; }
+    filter='.sandbox.excludedCommands = ((.sandbox.excludedCommands // []) - ["deck-open *"] + ["deck-open *"])
+      | .permissions.allow = ((.permissions.allow // []) - ["Bash(deck-open *)"] + ["Bash(deck-open *)"])'
+    if [[ -n "$dry" ]]; then
+      diff <(jq -S . "${f}" 2>/dev/null || echo '{}') <(jq -S "$filter" "${f}" 2>/dev/null || echo '{}' | jq -S "$filter") || true
+      exit 0
+    fi
+    cp "$f" "$f.backup-$ts"
+    tmp="$(mktemp)"; jq "$filter" "$f" > "$tmp" && mv "$tmp" "$f"
+    echo "Claude: deck-open now runs outside the sandbox without a prompt (backup: $f.backup-$ts)."
+    echo "Restart Claude sessions (agent-deck session restart <name>) to pick it up."
+    ;;
+  codex)
+    f="$HOME/.codex/rules/agent-deck-kit.rules"
+    rule='# agent-deck-kit: let sessions open allowed sites (deck-open refuses all others).
+prefix_rule(pattern = ["deck-open"], decision = "allow")'
+    if [[ -n "$dry" ]]; then echo "Would write $f:"; echo "$rule"; exit 0; fi
+    mkdir -p "$(dirname "$f")"; printf '%s\n' "$rule" > "$f"
+    echo "Codex: wrote $f. Check it with:"
+    echo "  codex execpolicy check --pretty --rules $f -- deck-open https://github.com"
+    ;;
+  pi|hermes)
+    echo "$agent: nothing to change. It runs commands on the host without a sandbox, and deck-open"
+    echo "isn't on its approval list, so deck-open already works."
+    ;;
+  *) echo "Unknown agent: $agent (claude, codex, pi or hermes)" >&2; exit 1 ;;
+esac

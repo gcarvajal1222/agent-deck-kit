@@ -1,0 +1,12 @@
+{
+  "name": "agent-deck-kit",
+  "owner": { "name": "gcarvajal1222" },
+  "description": "Plan work as GitHub issues and run one Agent Deck session per issue, with a conductor on any supported agent.",
+  "plugins": [
+    {
+      "name": "agent-deck-kit",
+      "source": "./plugins/agent-deck-kit",
+      "description": "Agent Deck conductor kit: setup skill, conductor policy, deck-* commands (board import, diff review, browser access)."
+    }
+  ]
+}

@@ -1,3 +1,93 @@
 # agent-deck-kit
 
-Agent Deck conductor kit. The first version is in review as a pull request.
+Plan work as GitHub issues and get one [Agent Deck](https://github.com/asheshgoplani/agent-deck)
+session per issue, run by a **conductor** that can be Claude, Codex, Pi or Hermes.
+
+You talk to the conductor. It plans work with you, turns it into issues on your GitHub Projects
+board (one issue per repo), starts a work session per issue in that team's group on its own
+branch, keeps the board and sessions in sync, and tells you which sessions need you. You review
+code in the VS Code diff editor before anything is pushed, and it never merges.
+
+## What's in it
+
+All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
+
+| Path | What it does |
+|------|--------------|
+| `skills/agent-deck-setup/SKILL.md` | Sets everything up by chat: imports your board from its link, asks for teams/areas, repos, agents, browser sites and diff editor, writes your private workspace file and runs `deck-setup`. |
+| `bin/deck-setup` | Sets up from your workspace file: links the `deck-*` commands, creates Agent Deck groups, sets up the conductor on your chosen agent, links its memory. Safe to re-run. |
+| `bin/deck-permissions` | Lets an agent (`claude`, `codex`) run `deck-open` outside its sandbox. You run it; it touches that agent's security settings. |
+| `bin/deck-board-import` | Reads a GitHub Projects board and prints a workspace draft (columns, fields, views, labels, epics, repos and local clones). |
+| `bin/deck-diff` | Opens a session's changes in the VS Code diff editor (or `git diff`). |
+| `bin/deck-open` | Opens https pages in your browser, only for the sites you allow. |
+| `bin/deck-config` | Prints your workspace as JSON. |
+| `conductor/POLICY.md` | The conductor's rules: plan, start work, keep the board in sync, report, improve itself through PRs. Same for every agent. |
+| `conductor/INSTRUCTIONS.md` | The conductor's startup instructions; Agent Deck installs it as the file your agent reads (CLAUDE.md, AGENTS.md). |
+| `templates/workspace.example.toml` | Template for your private `~/.config/agent-deck/workspace.toml`. |
+| `templates/LEARNINGS.md` | Starting point for the conductor's memory. |
+
+Your own values (board, repos, teams) live only in `~/.config/agent-deck/workspace.toml`, and the
+conductor's memory at `[conductor] memory_file`. Nothing personal goes in this repo.
+
+## Which agents
+
+| Agent | Conductor | Work sessions | Browser access (`deck-open`) |
+|-------|-----------|---------------|------------------------------|
+| Claude Code | yes | yes | `deck-permissions claude` |
+| Codex | yes | yes | `deck-permissions codex` (Codex rules are experimental) |
+| Pi | yes | yes | works as is (no sandbox) |
+| Hermes | yes | yes | works as is |
+| OpenCode, Gemini, others Agent Deck runs | no | yes | depends on the agent |
+| GitHub Copilot CLI | no | only as a plain command Agent Deck doesn't track | — |
+
+Switch the conductor with `[conductor] agent = "codex"` in your workspace, then `deck-setup` and
+`agent-deck session restart conductor-<name>`.
+
+## Install
+
+You need Agent Deck (`brew install asheshgoplani/tap/agent-deck`), tmux, `gh` (with the
+`project` scope), `jq` and Python 3.11+.
+
+**As a Claude Code plugin** (versions come from this repo's tags):
+
+```bash
+claude plugin marketplace add gcarvajal1222/agent-deck-kit
+claude plugin install agent-deck-kit@agent-deck-kit
+```
+
+Pin a version with `claude plugin marketplace add gcarvajal1222/agent-deck-kit#v0.1.0`; update with
+`claude plugin update agent-deck-kit@agent-deck-kit`. Then ask Claude to "set up agent deck".
+
+**From a git checkout** (any agent):
+
+```bash
+git clone https://github.com/gcarvajal1222/agent-deck-kit ~/repos/agent-deck-kit
+~/repos/agent-deck-kit/install.sh
+```
+
+`install.sh` puts the `deck-*` commands on PATH. Then ask your agent to read and follow
+`plugins/agent-deck-kit/skills/agent-deck-setup/SKILL.md`, or copy the template to
+`~/.config/agent-deck/workspace.toml`, fill it in, and run `deck-setup`.
+
+After an update, run `deck-setup` again and restart the conductor.
+
+## Use it
+
+Open `agent-deck`, select `conductor-<name>`, press Enter, and say:
+
+- "plan: …" to draft issues, "create it" to put them on the board
+- "start <repo> #<n>" (or "go on all of them") to start a session per issue
+- "who needs me?" for status
+- `deck-diff "<session title>"` in a terminal to review a session's code, then "ship <session>"
+  to have it push and open a PR
+- "add an area for …", "allow this site", "switch to codex", "change your rules to …" to change
+  the setup itself (it edits your private workspace, or opens a PR here, and waits for your yes)
+
+## Versions
+
+`plugins/agent-deck-kit/.claude-plugin/plugin.json` holds the version. Each release is a git tag
+`v<version>` with a line in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Changes to `main` go through pull requests; see [AGENTS.md](AGENTS.md).
