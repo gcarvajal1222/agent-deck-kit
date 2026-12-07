@@ -12,6 +12,8 @@
 #      (claude, codex, pi or hermes), with this kit's POLICY.md and INSTRUCTIONS.md,
 #      without the heartbeat or standing-orders timers.
 #   4. Links the conductor's LEARNINGS.md (its memory) to [conductor] memory_file.
+#   5. If [github] mcp = true, gives the conductor GitHub's MCP server (deck-github-mcp, signed
+#      in with your gh login) as "github": Claude (local scope, conductor folder only) or Codex.
 #
 # It does not change any agent's permission or sandbox settings: run `deck-permissions`
 # yourself for that (browser access via deck-open).
@@ -89,6 +91,20 @@ if [[ "$(readlink "$DIR/LEARNINGS.md" 2>/dev/null)" != "$MEMORY" ]]; then
     mv "$DIR/LEARNINGS.md" "$DIR/LEARNINGS.md.backup-$(date +%Y%m%d-%H%M%S)"
   fi
   ln -sf "$MEMORY" "$DIR/LEARNINGS.md"
+fi
+
+# --- 5. GitHub MCP server -----------------------------------------------------------
+if [[ "$(cfg '.github.mcp // false')" == "true" ]]; then
+  say "Giving the conductor GitHub's MCP server (projects, issues, PRs)"
+  command -v github-mcp-server >/dev/null || echo "Warning: github-mcp-server isn't installed: brew install github-mcp-server" >&2
+  MCP_CMD="$DEST/deck-github-mcp"
+  case "$AGENT" in
+    claude)  # local scope: only sessions started in the conductor's folder get it
+      (cd "$DIR" && { claude mcp remove github -s local >/dev/null 2>&1 || true; } && claude mcp add github -s local -- "$MCP_CMD") ;;
+    codex)   # Codex has no per-folder MCP config: this adds it for every Codex session
+      { codex mcp remove github >/dev/null 2>&1 || true; } && codex mcp add github -- "$MCP_CMD" ;;
+    *) echo "$AGENT: add an MCP server named github that runs: $MCP_CMD (see your agent's MCP docs)." ;;
+  esac
 fi
 
 say "Done. Start it with:  agent-deck session start conductor-$NAME"
