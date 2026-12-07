@@ -23,6 +23,7 @@ All of it is in [`plugins/agent-deck-kit/`](plugins/agent-deck-kit/):
 | `bin/deck-diff` | Opens a session's changes in the VS Code diff editor (or `git diff`). |
 | `bin/deck-open` | Opens https pages in your browser, only for the sites you allow. |
 | `bin/deck-config` | Prints your workspace as JSON. |
+| `bin/deck-python` | Runs the one Python version the kit is tested with (pinned in `.python-version`), so it behaves the same on every machine. |
 | `bin/deck-settings` | Where your two settings files are (`workspace.toml` and Agent Deck's `config.toml`); `open` opens them in your editor, `show` prints them. |
 | `commands/deck-settings.md` | The `/deck-settings` slash command in Claude Code: a summary of your settings, or `/deck-settings open` to edit them. |
 | `bin/deck-defaults` | Installs the kit's default Agent Deck settings (`~/.config/agent-deck/config.toml`) if you have none; never overwrites yours. `--diff` compares. |
@@ -102,6 +103,13 @@ Open `agent-deck`, select `conductor-<name>`, press Enter, and say:
   to have it push and open a PR
 - "add an area for …", "allow this site", "switch to codex", "change your rules to …" to change
   the setup itself (it edits your private workspace, or opens a PR here, and waits for your yes)
+
+## Python
+
+The kit uses Python (standard library only) to read TOML. It needs exactly the version in
+[`plugins/agent-deck-kit/.python-version`](plugins/agent-deck-kit/.python-version), currently
+3.13, and never falls back to another one, so every machine and CI behave the same. Install it
+with `brew install python@3.13` (or `uv python install 3.13`); `deck-setup` checks for it.
 
 ## Tests
 

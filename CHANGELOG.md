@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- One Python version everywhere. The kit's Python version is pinned in
+  `plugins/agent-deck-kit/.python-version` (3.13). New `deck-python` runs exactly that version;
+  `deck-config` and `deck-board-import` use it and no longer fall back to whatever `python3` is
+  installed (on a Mac that's Apple's 3.9, which can't read TOML). `deck-setup` stops with
+  install steps if it's missing, and CI tests on the same version.
+
 ## 0.7.0
 
 - `/deck-settings` slash command and `deck-settings` command for your two settings files: the

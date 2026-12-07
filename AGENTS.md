@@ -21,7 +21,10 @@ Agent Deck conductor when it improves itself.
   (an area's sessions never get a login it isn't given). Run it before every PR, and
   `tests/run.sh --live` after changing how sessions are launched (it starts and removes two real
   Agent Deck sessions). Add a test with every new behavior. CI runs `tests/run.sh` on each PR.
-- Commands are plain bash (+ jq, Python 3.11+ for TOML), macOS first. Run `bash -n` on scripts you change.
+- Commands are plain bash (+ jq), macOS first. Run `bash -n` on scripts you change.
+- **One Python version.** Python runs only through `bin/deck-python`, which uses exactly the version
+  in `plugins/agent-deck-kit/.python-version` and never falls back to another (CI uses the same
+  file). To move to a new version, change that file in a PR and run the tests on it.
 - Every change: bump `version` in `plugins/agent-deck-kit/.claude-plugin/plugin.json`, add a
   CHANGELOG.md line, run `claude plugin validate .` and `claude plugin validate plugins/agent-deck-kit`.
 - The `version-check` workflow fails a PR that changes the plugin without that bump.

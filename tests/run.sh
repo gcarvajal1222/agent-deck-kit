@@ -150,6 +150,21 @@ hasnt "runs in a sandbox: no process substitution"   "$(grep -v '^ *#' "$S")" "<
 has   "the slash command runs deck-settings"         "$(cat "$ROOT/plugins/agent-deck-kit/commands/deck-settings.md")" "deck-settings open"
 unset DECK_CONFIG
 
+# --- one pinned Python version ---
+K="$ROOT/plugins/agent-deck-kit"; want="$(tr -d '[:space:]' < "$K/.python-version")"
+has   "a Python version is pinned"                   "$want" "3."
+is    "deck-python reports the pinned version"       "$("$BIN/deck-python" --version-wanted)" "$want"
+is    "deck-python runs exactly that version"        "$("$BIN/deck-python" -c 'import sys; print("%d.%d" % sys.version_info[:2])')" "$want"
+is    "CI tests on the same version"                 "$(grep -c 'python-version-file: plugins/agent-deck-kit/.python-version' "$ROOT/.github/workflows/tests.yml")" "1"
+for s in "$K"/bin/deck-*; do
+  [[ $(basename "$s") == deck-python ]] && continue
+  hasnt "$(basename "$s") runs no Python except deck-python" "$(grep -v '^ *#' "$s" | grep -E '(^|[^-])python' || true)" "python"
+done
+fake="$T/nopy"; mkdir -p "$fake/bin" "$fake/.."; cp "$BIN/deck-python" "$fake/bin/"; echo "3.1" > "$fake/.python-version"
+out="$(PATH=/usr/bin:/bin "$fake/bin/deck-python" -c 1 2>&1)"; rc=$?
+is    "a missing version fails, no fallback"         "$rc" "1"
+has   "and says how to install it"                   "$out" "brew install python@3.1"
+
 if [[ "${1:-}" == "--live" ]]; then
   echo "# live: Agent Deck sessions get only their wrapper's login"
   HOME="$(eval echo ~"$(id -un)")"; export HOME; unset DECK_WORKSPACE

@@ -8,7 +8,5 @@ set -euo pipefail
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 toml="${DECK_WORKSPACE:-$HOME/.config/agent-deck/workspace.toml}"
 [[ -f "$toml" ]] || { echo "No workspace at $toml. Ask your agent to "set up agent deck", or copy $here/../templates/workspace.example.toml there." >&2; exit 1; }
-py=/opt/homebrew/bin/python3.13
-[[ -x $py ]] || py=$(command -v python3.13 || command -v python3)
-json=$("$py" -c 'import sys,json,tomllib; print(json.dumps(tomllib.load(open(sys.argv[1],"rb"))))' "$toml")
+json=$("$here/deck-python" -c 'import sys,json,tomllib; print(json.dumps(tomllib.load(open(sys.argv[1],"rb"))))' "$toml")
 if [[ $# -gt 0 ]]; then jq -r "$@" <<<"$json"; else jq . <<<"$json"; fi
